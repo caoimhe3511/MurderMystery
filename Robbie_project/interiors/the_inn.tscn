@@ -1,8 +1,21 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://interior.gd" id="1_interior"]
+[ext_resource type="PackedScene" path="res://npc.tscn" id="2_npc"]
 
 [node name="TheInn" type="Node2D"]
 script = ExtResource("1_interior")
 building_name = "The Inn"
 room_tiles = 20
+
+[node name="Innkeeper" parent="." instance=ExtResource("2_npc")]
+position = Vector2(312.0, 192)
+character = "Innkeeper"
+color = Color(0.478, 0.416, 0.227, 1)
+lines = PackedStringArray("Welcome to the inn... though there's not much welcome left in it.", "The body was found upstairs. I've kept the room locked since.", "Everyone was drinking here that night. The whole village, near enough.")
+
+[node name="Barman" parent="." instance=ExtResource("2_npc")]
+position = Vector2(648.0, 192)
+character = "Barman"
+color = Color(0.227, 0.353, 0.478, 1)
+lines = PackedStringArray("What'll it be? Only joking. Bar's shut till this is sorted.", "I poured drinks for everyone that night. Saw the fight up close.", "Someone slipped upstairs while it was kicking off. Didn't see who.")

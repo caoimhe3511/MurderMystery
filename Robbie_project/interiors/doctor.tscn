@@ -1,8 +1,15 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://interior.gd" id="1_interior"]
+[ext_resource type="PackedScene" path="res://npc.tscn" id="2_npc"]
 
 [node name="Doctor" type="Node2D"]
 script = ExtResource("1_interior")
 building_name = "Doctor"
 room_tiles = 14
+
+[node name="Doctor" parent="." instance=ExtResource("2_npc")]
+position = Vector2(336, 168.0)
+character = "Doctor"
+color = Color(0.247, 0.416, 0.416, 1)
+lines = PackedStringArray("Detective. Terrible business with the {victim}.", "I patched up plenty of folk after that brawl at the bar. Bruises, mostly.", "If you need a professional opinion on the body, you know where to find me.")

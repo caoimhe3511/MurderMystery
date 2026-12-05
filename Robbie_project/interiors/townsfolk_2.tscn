@@ -1,8 +1,15 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://interior.gd" id="1_interior"]
+[ext_resource type="PackedScene" path="res://npc.tscn" id="2_npc"]
 
 [node name="Townsfolk2" type="Node2D"]
 script = ExtResource("1_interior")
 building_name = "Townsfolk 2"
 room_tiles = 12
+
+[node name="WidowMaggie" parent="." instance=ExtResource("2_npc")]
+position = Vector2(288, 168.0)
+character = "Widow Maggie"
+color = Color(0.541, 0.478, 0.604, 1)
+lines = PackedStringArray("Oh, detective! Come in, come in.", "I don't go to the inn. Nasty place, full of drink.", "But I saw someone on the back path by the woods that night.")

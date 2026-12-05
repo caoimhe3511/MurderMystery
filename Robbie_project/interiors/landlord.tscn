@@ -1,8 +1,15 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://interior.gd" id="1_interior"]
+[ext_resource type="PackedScene" path="res://npc.tscn" id="2_npc"]
 
 [node name="Landlord" type="Node2D"]
 script = ExtResource("1_interior")
 building_name = "Landlord"
 room_tiles = 14
+
+[node name="Landlord" parent="." instance=ExtResource("2_npc")]
+position = Vector2(336, 168.0)
+character = "Landlord"
+color = Color(0.416, 0.227, 0.227, 1)
+lines = PackedStringArray("Half this village owes me rent, detective.", "The {victim} was behind on payments. Not that it matters now.", "I spent the evening counting coin. Alone, before you ask.")

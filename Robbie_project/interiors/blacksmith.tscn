@@ -1,8 +1,15 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://interior.gd" id="1_interior"]
+[ext_resource type="PackedScene" path="res://npc.tscn" id="2_npc"]
 
 [node name="Blacksmith" type="Node2D"]
 script = ExtResource("1_interior")
 building_name = "Blacksmith"
 room_tiles = 14
+
+[node name="Blacksmith" parent="." instance=ExtResource("2_npc")]
+position = Vector2(336, 168.0)
+character = "Blacksmith"
+color = Color(0.353, 0.290, 0.290, 1)
+lines = PackedStringArray("Careful, the forge is hot.", "Aye, me and the lumberer had words at the bar. Words and fists.", "Doesn't mean I'd kill anyone over it.")

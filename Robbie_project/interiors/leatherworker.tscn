@@ -1,8 +1,15 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://interior.gd" id="1_interior"]
+[ext_resource type="PackedScene" path="res://npc.tscn" id="2_npc"]
 
 [node name="Leatherworker" type="Node2D"]
 script = ExtResource("1_interior")
 building_name = "Leatherworker"
 room_tiles = 14
+
+[node name="Leatherworker" parent="." instance=ExtResource("2_npc")]
+position = Vector2(336, 168.0)
+character = "Leatherworker"
+color = Color(0.478, 0.353, 0.227, 1)
+lines = PackedStringArray("Mind the hides, detective. They're still curing.", "The {victim}? Good customer. Always paid on time.", "I shut up shop early that night and went straight to the inn.")

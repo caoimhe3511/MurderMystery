@@ -1,8 +1,15 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://interior.gd" id="1_interior"]
+[ext_resource type="PackedScene" path="res://npc.tscn" id="2_npc"]
 
 [node name="Townsfolk1" type="Node2D"]
 script = ExtResource("1_interior")
 building_name = "Townsfolk 1"
 room_tiles = 12
+
+[node name="Barber" parent="." instance=ExtResource("2_npc")]
+position = Vector2(288, 168.0)
+character = "Barber"
+color = Color(0.416, 0.416, 0.478, 1)
+lines = PackedStringArray("Fancy a shave, detective? On the house.", "People talk in the chair. You'd be amazed what I hear.", "Word is the {victim} had a secret or two.")

@@ -1,8 +1,15 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://interior.gd" id="1_interior"]
+[ext_resource type="PackedScene" path="res://npc.tscn" id="2_npc"]
 
 [node name="Butcher" type="Node2D"]
 script = ExtResource("1_interior")
 building_name = "Butcher"
 room_tiles = 14
+
+[node name="Butcher" parent="." instance=ExtResource("2_npc")]
+position = Vector2(336, 168.0)
+character = "Butcher"
+color = Color(0.541, 0.227, 0.227, 1)
+lines = PackedStringArray("Fresh cuts this morning, if you're buying.", "Knives go missing round here sometimes. Not mine, mind.", "I heard shouting from the inn late that night.")

@@ -1,8 +1,15 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://interior.gd" id="1_interior"]
+[ext_resource type="PackedScene" path="res://npc.tscn" id="2_npc"]
 
 [node name="SchoolHouse" type="Node2D"]
 script = ExtResource("1_interior")
 building_name = "School house"
 room_tiles = 16
+
+[node name="SchoolMaster" parent="." instance=ExtResource("2_npc")]
+position = Vector2(384, 168.0)
+character = "School Master"
+color = Color(0.227, 0.227, 0.353, 1)
+lines = PackedStringArray("Class is cancelled today. Out of respect for the {victim}.", "I was at the bar that night, same as everyone else. Ask anyone.", "Now, if you'll excuse me, I have papers to mark.")

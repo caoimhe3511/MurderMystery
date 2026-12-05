@@ -4,7 +4,7 @@ extends CharacterBody2D
 const LightUtil := preload("res://light_util.gd")
 
 @export var speed := 300.0
-const RADIUS := 27.0
+const RADIUS := 16.0
 
 var camera: Camera2D
 var glow: PointLight2D
@@ -21,7 +21,7 @@ func _ready() -> void:
 	add_child(col)
 
 	camera = Camera2D.new()
-	camera.zoom = Vector2(0.8, 0.8)
+	camera.zoom = Vector2(1.4, 1.4)
 	camera.position_smoothing_enabled = true
 	camera.position_smoothing_speed = 8.0
 	add_child(camera)
@@ -30,8 +30,8 @@ func _ready() -> void:
 	# Small glow so you can always see your feet.
 	glow = PointLight2D.new()
 	glow.texture = LightUtil.radial_texture()
-	glow.texture_scale = 1.1
-	glow.energy = 0.75
+	glow.texture_scale = 1.6
+	glow.energy = 0.55
 	glow.color = Color(1.0, 0.85, 0.6)
 	glow.shadow_enabled = true
 	glow.range_item_cull_mask = 3
@@ -40,8 +40,8 @@ func _ready() -> void:
 	# Torch cone that follows the mouse and casts shadows.
 	torch = PointLight2D.new()
 	torch.texture = LightUtil.cone_texture()
-	torch.texture_scale = 3.5
-	torch.energy = 2.5
+	torch.texture_scale = 5.0
+	torch.energy = 1.3
 	torch.color = Color(1.0, 0.95, 0.8)
 	torch.shadow_enabled = true
 	torch.shadow_filter = Light2D.SHADOW_FILTER_PCF5
@@ -76,7 +76,7 @@ func _axis(neg_key: Key, pos_key: Key, neg_action: String, pos_action: String) -
 
 
 func _physics_process(_delta: float) -> void:
-	if frozen:
+	if frozen or Game.in_dialogue:
 		velocity = Vector2.ZERO
 		return
 	var dir := Vector2(
