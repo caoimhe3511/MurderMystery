@@ -1,15 +1,178 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://be1gchjdmci3j"]
 
-[ext_resource type="Script" path="res://interior.gd" id="1_interior"]
+[ext_resource type="Script" uid="uid://c5gdf5xuwdvqi" path="res://interior.gd" id="1_interior"]
 [ext_resource type="PackedScene" path="res://npc.tscn" id="2_npc"]
+[ext_resource type="PackedScene" uid="uid://qgbhqca4jph2" path="res://interiors/furniture.tscn" id="3_75bdy"]
+[ext_resource type="Texture2D" uid="uid://bh4xtuow44jxp" path="res://Medieval Free Pack ( Dev Essentials ).png" id="4_p2rae"]
 
-[node name="Leatherworker" type="Node2D"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_8ghlg"]
+size = Vector2(62, 38.5)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_82agh"]
+size = Vector2(33.33334, 31.916668)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_qse2x"]
+size = Vector2(62, 85.58334)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_0de15"]
+size = Vector2(26.333328, 173.12502)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_jhsd3"]
+size = Vector2(103.49999, 23.229172)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_gjqyx"]
+size = Vector2(20.000004, 79.3073)
+
+[node name="Leatherworker" type="Node2D" unique_id=2109441170]
 script = ExtResource("1_interior")
 building_name = "Leatherworker"
-room_tiles = 14
 
-[node name="Leatherworker" parent="." instance=ExtResource("2_npc")]
-position = Vector2(336, 168.0)
+[node name="Leatherworker" parent="." unique_id=754437531 instance=ExtResource("2_npc")]
+position = Vector2(336, 168)
 character = "Leatherworker"
 color = Color(0.478, 0.353, 0.227, 1)
-lines = PackedStringArray("Mind the hides, detective. They're still curing.", "The {victim}? Good customer. Always paid on time.", "I shut up shop early that night and went straight to the inn.")
+lines = PackedStringArray("Mind the hides, detective. They\'re still curing.", "The {victim}? Good customer. Always paid on time.", "I shut up shop early that night and went straight to the inn.")
+
+[node name="Furniture" parent="." unique_id=616606889 instance=ExtResource("3_75bdy")]
+position = Vector2(174, 188)
+scale = Vector2(3, 3)
+
+[node name="Sprite2D" parent="Furniture" index="0" unique_id=395774750]
+position = Vector2(117.91667, 108.5)
+scale = Vector2(0.96212155, 1.7884616)
+region_rect = Rect2(175.02136, 34.299286, 66.0495, 52)
+
+[node name="Sprite2D6" type="Sprite2D" parent="Furniture" unique_id=933511325]
+position = Vector2(85.99999, -33.666653)
+scale = Vector2(1.0707071, 0.9935897)
+texture = ExtResource("4_p2rae")
+region_enabled = true
+region_rect = Rect2(50.19979, 92.58327, 27.200455, 22.428436)
+
+[node name="Sprite2D11" type="Sprite2D" parent="Furniture" unique_id=1920225633]
+position = Vector2(57.999985, -33.66665)
+scale = Vector2(1.0707071, 0.9935897)
+texture = ExtResource("4_p2rae")
+region_enabled = true
+region_rect = Rect2(50.19979, 92.58327, 27.200455, 22.428436)
+
+[node name="Sprite2D10" type="Sprite2D" parent="Furniture" unique_id=72226396]
+position = Vector2(138.33331, -6.666668)
+rotation = 1.5899051
+scale = Vector2(1.0707071, 0.9935897)
+texture = ExtResource("4_p2rae")
+region_enabled = true
+region_rect = Rect2(50.19979, 92.58327, 27.200455, 22.428436)
+
+[node name="Sprite2D3" type="Sprite2D" parent="Furniture" unique_id=742756169]
+position = Vector2(137.00002, 31.666676)
+rotation = 1.5717676
+scale = Vector2(1.0353535, 0.6685116)
+texture = ExtResource("4_p2rae")
+region_enabled = true
+region_rect = Rect2(319.22983, 95.46533, 48.67148, 33.283936)
+
+[node name="Sprite2D4" type="Sprite2D" parent="Furniture" unique_id=192397948]
+position = Vector2(-27.666664, 47.000008)
+rotation = -1.572635
+scale = Vector2(1.0353535, 0.6685116)
+texture = ExtResource("4_p2rae")
+region_enabled = true
+region_rect = Rect2(319.22983, 95.46533, 48.67148, 33.283936)
+
+[node name="Sprite2D9" type="Sprite2D" parent="Furniture" unique_id=1250777953]
+position = Vector2(-27.666666, -1.6666718)
+rotation = -1.572635
+scale = Vector2(1.0353535, 0.6685116)
+texture = ExtResource("4_p2rae")
+region_enabled = true
+region_rect = Rect2(319.22983, 95.46533, 48.67148, 33.283936)
+
+[node name="Sprite2D5" type="Sprite2D" parent="Furniture" unique_id=1636157661]
+position = Vector2(123.333336, -34.333332)
+scale = Vector2(1.0353535, 0.6685116)
+texture = ExtResource("4_p2rae")
+region_enabled = true
+region_rect = Rect2(319.22983, 95.46533, 48.67148, 33.283936)
+
+[node name="Sprite2D2" type="Sprite2D" parent="Furniture" unique_id=1490179666]
+position = Vector2(123.333336, 105.666664)
+rotation = 1.5736418
+scale = Vector2(1.1675782, 0.9935897)
+texture = ExtResource("4_p2rae")
+region_enabled = true
+region_rect = Rect2(111.0106, 102.53895, 65.0873, 51.999992)
+
+[node name="Sprite2D7" type="Sprite2D" parent="Furniture" unique_id=411734315]
+position = Vector2(-26.082617, 109.34758)
+rotation = 4.7101083
+scale = Vector2(1.0543957, 0.9183475)
+texture = ExtResource("4_p2rae")
+region_enabled = true
+region_rect = Rect2(255.13101, 35.299625, 65.08731, 29.23901)
+
+[node name="Sprite2D8" type="Sprite2D" parent="Furniture" unique_id=1188949334]
+position = Vector2(12.666664, -33.000004)
+rotation = 6.281828
+scale = Vector2(1.0546142, 0.7923699)
+texture = ExtResource("4_p2rae")
+region_enabled = true
+region_rect = Rect2(401.5603, 22.79118, 43.043518, 55.64165)
+
+[node name="Sprite2D12" type="Sprite2D" parent="Furniture" unique_id=2064397717]
+position = Vector2(68, 23.000004)
+rotation = 6.281828
+scale = Vector2(1.0546142, 0.7923699)
+texture = ExtResource("4_p2rae")
+region_enabled = true
+region_rect = Rect2(177.44583, 134.60857, 29.404907, 25.760696)
+
+[node name="Sprite2D14" type="Sprite2D" parent="Furniture" unique_id=1862916428]
+position = Vector2(36.666664, 23.00001)
+rotation = 6.281828
+scale = Vector2(1.0546142, 0.7923699)
+texture = ExtResource("4_p2rae")
+region_enabled = true
+region_rect = Rect2(177.44583, 134.60857, 29.404907, 25.760696)
+
+[node name="Sprite2D13" type="Sprite2D" parent="Furniture" unique_id=1894037538]
+position = Vector2(37, 42.333336)
+rotation = 6.281828
+scale = Vector2(1.0546142, 0.7923699)
+texture = ExtResource("4_p2rae")
+region_enabled = true
+region_rect = Rect2(177.44583, 134.60857, 29.404907, 25.760696)
+
+[node name="Sprite2D15" type="Sprite2D" parent="Furniture" unique_id=1824060715]
+position = Vector2(68, 42.666668)
+rotation = 6.281828
+scale = Vector2(1.0546142, 0.7923699)
+texture = ExtResource("4_p2rae")
+region_enabled = true
+region_rect = Rect2(177.44583, 134.60857, 29.404907, 25.760696)
+
+[node name="CollisionShape2D" parent="Furniture" index="15" unique_id=1922214076]
+position = Vector2(52, 31.333332)
+shape = SubResource("RectangleShape2D_8ghlg")
+
+[node name="CollisionShape2D6" type="CollisionShape2D" parent="Furniture" unique_id=650164706]
+position = Vector2(13.666672, -26.958332)
+shape = SubResource("RectangleShape2D_82agh")
+
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="Furniture" unique_id=65191659]
+position = Vector2(117.33334, 103.875)
+shape = SubResource("RectangleShape2D_qse2x")
+
+[node name="CollisionShape2D3" type="CollisionShape2D" parent="Furniture" unique_id=1928785807]
+position = Vector2(-26.333332, 58.56251)
+shape = SubResource("RectangleShape2D_0de15")
+
+[node name="CollisionShape2D4" type="CollisionShape2D" parent="Furniture" unique_id=902785938]
+position = Vector2(94.25, -35.281258)
+shape = SubResource("RectangleShape2D_jhsd3")
+
+[node name="CollisionShape2D5" type="CollisionShape2D" parent="Furniture" unique_id=1488590816]
+position = Vector2(136, 17.653645)
+shape = SubResource("RectangleShape2D_gjqyx")
+
+[editable path="Furniture"]

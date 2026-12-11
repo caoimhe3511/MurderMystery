@@ -1,15 +1,377 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://dp4e27pnaymn1"]
 
-[ext_resource type="Script" path="res://interior.gd" id="1_interior"]
+[ext_resource type="Script" uid="uid://c5gdf5xuwdvqi" path="res://interior.gd" id="1_interior"]
 [ext_resource type="PackedScene" path="res://npc.tscn" id="2_npc"]
+[ext_resource type="PackedScene" uid="uid://qgbhqca4jph2" path="res://interiors/furniture.tscn" id="3_b1y7c"]
+[ext_resource type="Texture2D" uid="uid://bh4xtuow44jxp" path="res://Medieval Free Pack ( Dev Essentials ).png" id="4_28qo6"]
 
-[node name="SchoolHouse" type="Node2D"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fd4oj"]
+size = Vector2(21.491947, 77.99952)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_b1y7c"]
+size = Vector2(22.743513, 46.341385)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_28qo6"]
+size = Vector2(21.694359, 40.516994)
+
+[node name="SchoolHouse" type="Node2D" unique_id=250258425]
 script = ExtResource("1_interior")
 building_name = "School house"
 room_tiles = 16
 
-[node name="SchoolMaster" parent="." instance=ExtResource("2_npc")]
-position = Vector2(384, 168.0)
+[node name="SchoolMaster" parent="." unique_id=1041140514 instance=ExtResource("2_npc")]
+position = Vector2(86, 384)
 character = "School Master"
 color = Color(0.227, 0.227, 0.353, 1)
-lines = PackedStringArray("Class is cancelled today. Out of respect for the {victim}.", "I was at the bar that night, same as everyone else. Ask anyone.", "Now, if you'll excuse me, I have papers to mark.")
+lines = PackedStringArray("Class is cancelled today. Out of respect for the {victim}.", "I was at the bar that night, same as everyone else. Ask anyone.", "Now, if you\'ll excuse me, I have papers to mark.")
+
+[node name="TableChair" parent="." unique_id=616606889 instance=ExtResource("3_b1y7c")]
+position = Vector2(414.00003, 532)
+rotation = 3.1380303
+scale = Vector2(3, 3)
+
+[node name="Sprite2D" parent="TableChair" index="0" unique_id=395774750]
+position = Vector2(6.880905, -34.39676)
+rotation = 1.5674257
+scale = Vector2(0.97840196, 0.6321841)
+region_rect = Rect2(499.99054, 96.78697, 40.943542, 33.069763)
+
+[node name="Sprite2D3" type="Sprite2D" parent="TableChair" unique_id=2007403262]
+position = Vector2(47.546043, -33.730103)
+rotation = 1.5674257
+scale = Vector2(0.97840196, 0.6321841)
+texture = ExtResource("4_28qo6")
+region_enabled = true
+region_rect = Rect2(499.99054, 96.78697, 40.943542, 33.069763)
+
+[node name="Sprite2D4" type="Sprite2D" parent="TableChair" unique_id=854667375]
+position = Vector2(-34.201965, 85.60303)
+rotation = 1.5674257
+scale = Vector2(0.97840196, 0.6321841)
+texture = ExtResource("4_28qo6")
+region_enabled = true
+region_rect = Rect2(499.99054, 96.78697, 40.943542, 33.069763)
+
+[node name="Sprite2D11" type="Sprite2D" parent="TableChair" unique_id=21354550]
+position = Vector2(3.7934418, 87.603)
+rotation = 1.5674257
+scale = Vector2(0.97840196, 0.6321841)
+texture = ExtResource("4_28qo6")
+region_enabled = true
+region_rect = Rect2(499.99054, 96.78697, 40.943542, 33.069763)
+
+[node name="Sprite2D12" type="Sprite2D" parent="TableChair" unique_id=1453142104]
+position = Vector2(45.4647, 85.60304)
+rotation = 1.5674257
+scale = Vector2(0.97840196, 0.6321841)
+texture = ExtResource("4_28qo6")
+region_enabled = true
+region_rect = Rect2(499.99054, 96.78697, 40.943542, 33.069763)
+
+[node name="Sprite2D8" type="Sprite2D" parent="TableChair" unique_id=775462911]
+position = Vector2(-34.195816, 124.9364)
+rotation = 1.5674257
+scale = Vector2(0.97840196, 0.6321841)
+texture = ExtResource("4_28qo6")
+region_enabled = true
+region_rect = Rect2(499.99054, 96.78697, 40.943542, 33.069763)
+
+[node name="Sprite2D9" type="Sprite2D" parent="TableChair" unique_id=1042980541]
+position = Vector2(5.4708405, 124.93637)
+rotation = 1.5674257
+scale = Vector2(0.97840196, 0.6321841)
+texture = ExtResource("4_28qo6")
+region_enabled = true
+region_rect = Rect2(499.99054, 96.78697, 40.943542, 33.069763)
+
+[node name="Sprite2D10" type="Sprite2D" parent="TableChair" unique_id=1057961491]
+position = Vector2(44.139046, 124.269714)
+rotation = 1.5674257
+scale = Vector2(0.97840196, 0.6321841)
+texture = ExtResource("4_28qo6")
+region_enabled = true
+region_rect = Rect2(499.99054, 96.78697, 40.943542, 33.069763)
+
+[node name="Sprite2D16" type="Sprite2D" parent="TableChair" unique_id=1199936776]
+position = Vector2(39.109863, 123.19581)
+rotation = 1.5731438
+scale = Vector2(1.340888, 0.55599195)
+texture = ExtResource("4_28qo6")
+region_enabled = true
+region_rect = Rect2(478.64172, 180.63293, 16.485046, 29.065659)
+
+[node name="Sprite2D19" type="Sprite2D" parent="TableChair" unique_id=1221902758]
+position = Vector2(39.169434, 82.86274)
+rotation = 1.5731438
+scale = Vector2(1.340888, 0.55599195)
+texture = ExtResource("4_28qo6")
+region_enabled = true
+region_rect = Rect2(478.64172, 180.63293, 16.485046, 29.065659)
+
+[node name="Sprite2D17" type="Sprite2D" parent="TableChair" unique_id=1816571476]
+position = Vector2(2.4424515, 123.547485)
+rotation = 1.5731438
+scale = Vector2(1.340888, 0.55599195)
+texture = ExtResource("4_28qo6")
+region_enabled = true
+region_rect = Rect2(478.64172, 180.63293, 16.485046, 29.065659)
+
+[node name="Sprite2D20" type="Sprite2D" parent="TableChair" unique_id=532606132]
+position = Vector2(2.498085, 85.88104)
+rotation = 1.5731438
+scale = Vector2(1.340888, 0.55599195)
+texture = ExtResource("4_28qo6")
+region_enabled = true
+region_rect = Rect2(478.64172, 180.63293, 16.485046, 29.065659)
+
+[node name="Sprite2D21" type="Sprite2D" parent="TableChair" unique_id=367942050]
+position = Vector2(-36.50065, 84.87933)
+rotation = 1.5731438
+scale = Vector2(1.340888, 0.55599195)
+texture = ExtResource("4_28qo6")
+region_enabled = true
+region_rect = Rect2(478.64172, 180.63293, 16.485046, 29.065659)
+
+[node name="Sprite2D22" type="Sprite2D" parent="TableChair" unique_id=2084112321]
+position = Vector2(-36.50065, 84.87933)
+rotation = 1.5731438
+scale = Vector2(1.340888, 0.55599195)
+texture = ExtResource("4_28qo6")
+region_enabled = true
+region_rect = Rect2(478.64172, 180.63293, 16.485046, 29.065659)
+
+[node name="Sprite2D18" type="Sprite2D" parent="TableChair" unique_id=1352812338]
+position = Vector2(-36.890656, 123.209564)
+rotation = 1.5731438
+scale = Vector2(1.340888, 0.55599195)
+texture = ExtResource("4_28qo6")
+region_enabled = true
+region_rect = Rect2(478.64172, 180.63293, 16.485046, 29.065659)
+
+[node name="Sprite2D14" type="Sprite2D" parent="TableChair" unique_id=1398796707]
+position = Vector2(83.1559, 49.951504)
+rotation = -1.571178
+scale = Vector2(0.97840196, 0.6321841)
+texture = ExtResource("4_28qo6")
+region_enabled = true
+region_rect = Rect2(447.24213, 91.012886, 49.598938, 42.49903)
+
+[node name="Sprite2D15" type="Sprite2D" parent="TableChair" unique_id=604019310]
+position = Vector2(109.96574, 103.392395)
+rotation = 1.5638242
+scale = Vector2(0.97840196, 0.6321841)
+texture = ExtResource("4_28qo6")
+region_enabled = true
+region_rect = Rect2(403.3699, 82.32462, 40.006226, 31.231651)
+
+[node name="Sprite2D5" type="Sprite2D" parent="TableChair" unique_id=1463183314]
+position = Vector2(-33.44629, 3.603302)
+rotation = 1.5674257
+scale = Vector2(0.97840196, 0.6321841)
+texture = ExtResource("4_28qo6")
+region_enabled = true
+region_rect = Rect2(499.99054, 96.78697, 40.943542, 33.069763)
+
+[node name="Sprite2D13" type="Sprite2D" parent="TableChair" unique_id=681415323]
+position = Vector2(-41.63405, 3.3518677)
+rotation = 1.5674257
+scale = Vector2(1.385083, 0.6850374)
+texture = ExtResource("4_28qo6")
+region_enabled = true
+region_rect = Rect2(479.0885, 183.94467, 17.928589, 33.069763)
+
+[node name="Sprite2D6" type="Sprite2D" parent="TableChair" unique_id=578863905]
+position = Vector2(5.220375, 3.6032715)
+rotation = 1.5674257
+scale = Vector2(0.97840196, 0.6321841)
+texture = ExtResource("4_28qo6")
+region_enabled = true
+region_rect = Rect2(499.99054, 96.78697, 40.943542, 33.069763)
+
+[node name="Sprite2D7" type="Sprite2D" parent="TableChair" unique_id=1472000123]
+position = Vector2(45.88395, 4.9366455)
+rotation = 1.5674257
+scale = Vector2(0.97840196, 0.6321841)
+texture = ExtResource("4_28qo6")
+region_enabled = true
+region_rect = Rect2(499.99054, 96.78697, 40.943542, 33.069763)
+
+[node name="Sprite2D2" type="Sprite2D" parent="TableChair" unique_id=705973565]
+position = Vector2(-33.116806, -35.063416)
+rotation = 1.5674257
+scale = Vector2(0.97840196, 0.6321841)
+texture = ExtResource("4_28qo6")
+region_enabled = true
+region_rect = Rect2(499.99054, 96.78697, 40.943542, 33.069763)
+
+[node name="Sprite2D24" type="Sprite2D" parent="TableChair" unique_id=508066491]
+position = Vector2(-3.3439941, 2.9881134)
+rotation = 1.5674257
+scale = Vector2(1.385083, 0.6850374)
+texture = ExtResource("4_28qo6")
+region_enabled = true
+region_rect = Rect2(479.0885, 183.94467, 17.928589, 33.069763)
+
+[node name="Sprite2D25" type="Sprite2D" parent="TableChair" unique_id=1297571044]
+position = Vector2(-3.2776337, -34.678406)
+rotation = 1.5674257
+scale = Vector2(1.385083, 0.6850374)
+texture = ExtResource("4_28qo6")
+region_enabled = true
+region_rect = Rect2(479.0885, 183.94467, 17.928589, 33.069763)
+
+[node name="Sprite2D26" type="Sprite2D" parent="TableChair" unique_id=400920379]
+position = Vector2(-41.27739, -34.952087)
+rotation = 1.5674257
+scale = Vector2(1.385083, 0.6850374)
+texture = ExtResource("4_28qo6")
+region_enabled = true
+region_rect = Rect2(479.0885, 183.94467, 17.928589, 33.069763)
+
+[node name="Sprite2D27" type="Sprite2D" parent="TableChair" unique_id=721211532]
+position = Vector2(39.72209, -34.368713)
+rotation = 1.5674257
+scale = Vector2(1.385083, 0.6850374)
+texture = ExtResource("4_28qo6")
+region_enabled = true
+region_rect = Rect2(479.0885, 183.94467, 17.928589, 33.069763)
+
+[node name="Sprite2D28" type="Sprite2D" parent="TableChair" unique_id=1510892648]
+position = Vector2(38.312916, 5.803185)
+rotation = 1.5674257
+scale = Vector2(1.385083, 0.6850374)
+texture = ExtResource("4_28qo6")
+region_enabled = true
+region_rect = Rect2(479.0885, 183.94467, 17.928589, 33.069763)
+
+[node name="Sprite2D29" type="Sprite2D" parent="TableChair" unique_id=1181019317]
+position = Vector2(9.278076, 15.367859)
+rotation = 1.5790174
+scale = Vector2(0.82160795, 0.6850374)
+texture = ExtResource("4_28qo6")
+region_enabled = true
+region_rect = Rect2(369.84558, 128.52509, 14.379211, 14.430206)
+
+[node name="Sprite2D30" type="Sprite2D" parent="TableChair" unique_id=1762284320]
+position = Vector2(-29.875809, -45.133087)
+rotation = 1.5790174
+scale = Vector2(0.82160795, 0.6850374)
+texture = ExtResource("4_28qo6")
+region_enabled = true
+region_rect = Rect2(369.84558, 128.52509, 14.379211, 14.430206)
+
+[node name="Sprite2D31" type="Sprite2D" parent="TableChair" unique_id=1182928985]
+position = Vector2(51.457, -44.785583)
+rotation = 1.5790174
+scale = Vector2(0.82160795, 0.6850374)
+texture = ExtResource("4_28qo6")
+region_enabled = true
+region_rect = Rect2(369.84558, 128.52509, 14.379211, 14.430206)
+
+[node name="Sprite2D32" type="Sprite2D" parent="TableChair" unique_id=104341450]
+position = Vector2(46.58886, 115.50003)
+rotation = 1.5790174
+scale = Vector2(0.82160795, 0.6850374)
+texture = ExtResource("4_28qo6")
+region_enabled = true
+region_rect = Rect2(369.84558, 128.52509, 14.379211, 14.430206)
+
+[node name="Sprite2D33" type="Sprite2D" parent="TableChair" unique_id=1762526121]
+position = Vector2(7.644928, 99.69452)
+rotation = 1.5790174
+scale = Vector2(0.82160795, 0.6850374)
+texture = ExtResource("4_28qo6")
+region_enabled = true
+region_rect = Rect2(369.84558, 128.52509, 14.379211, 14.430206)
+
+[node name="Sprite2D34" type="Sprite2D" parent="TableChair" unique_id=533737485]
+position = Vector2(-30.077328, 115.226906)
+rotation = 1.5790174
+scale = Vector2(0.82160795, 0.6850374)
+texture = ExtResource("4_28qo6")
+region_enabled = true
+region_rect = Rect2(369.84558, 128.52509, 14.379211, 14.430206)
+
+[node name="Sprite2D35" type="Sprite2D" parent="TableChair" unique_id=953619238]
+position = Vector2(-31.92651, 72.88674)
+rotation = 1.5790174
+scale = Vector2(0.82160795, 0.6850374)
+texture = ExtResource("4_28qo6")
+region_enabled = true
+region_rect = Rect2(320.00357, 128.02332, 14.379211, 14.430206)
+
+[node name="Sprite2D36" type="Sprite2D" parent="TableChair" unique_id=788855974]
+position = Vector2(7.514286, 136.36098)
+rotation = 1.5790174
+scale = Vector2(0.82160795, 0.6850374)
+texture = ExtResource("4_28qo6")
+region_enabled = true
+region_rect = Rect2(320.00357, 128.02332, 14.379211, 14.430206)
+
+[node name="Sprite2D37" type="Sprite2D" parent="TableChair" unique_id=1771788325]
+position = Vector2(47.07418, 72.834816)
+rotation = 1.5790174
+scale = Vector2(0.82160795, 0.6850374)
+texture = ExtResource("4_28qo6")
+region_enabled = true
+region_rect = Rect2(320.00357, 128.02332, 14.379211, 14.430206)
+
+[node name="Sprite2D38" type="Sprite2D" parent="TableChair" unique_id=1527640173]
+position = Vector2(47.02623, -7.498474)
+rotation = 1.5790174
+scale = Vector2(0.82160795, 0.6850374)
+texture = ExtResource("4_28qo6")
+region_enabled = true
+region_rect = Rect2(320.00357, 128.02332, 14.379211, 14.430206)
+
+[node name="Sprite2D39" type="Sprite2D" parent="TableChair" unique_id=952083787]
+position = Vector2(7.7614594, -26.638275)
+rotation = 1.5790174
+scale = Vector2(0.82160795, 0.6850374)
+texture = ExtResource("4_28qo6")
+region_enabled = true
+region_rect = Rect2(320.00357, 128.02332, 14.379211, 14.430206)
+
+[node name="Sprite2D40" type="Sprite2D" parent="TableChair" unique_id=1989153124]
+position = Vector2(-31.719883, 14.8854065)
+rotation = 1.5790174
+scale = Vector2(0.82160795, 0.6850374)
+texture = ExtResource("4_28qo6")
+region_enabled = true
+region_rect = Rect2(320.00357, 128.02332, 14.379211, 14.430206)
+
+[node name="CollisionShape2D" parent="TableChair" index="39" unique_id=1922214076]
+position = Vector2(42.052643, 106.80377)
+shape = SubResource("RectangleShape2D_fd4oj")
+
+[node name="CollisionShape2D5" type="CollisionShape2D" parent="TableChair" unique_id=1827585289]
+position = Vector2(3.6223717, 106.01359)
+rotation = 0.0028732677
+shape = SubResource("RectangleShape2D_fd4oj")
+
+[node name="CollisionShape2D6" type="CollisionShape2D" parent="TableChair" unique_id=1992988037]
+position = Vector2(-35.708336, 105.206825)
+rotation = 0.0028732677
+shape = SubResource("RectangleShape2D_fd4oj")
+
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="TableChair" unique_id=652477354]
+position = Vector2(-34.615383, -14.456734)
+shape = SubResource("RectangleShape2D_fd4oj")
+
+[node name="CollisionShape2D3" type="CollisionShape2D" parent="TableChair" unique_id=1492889770]
+position = Vector2(3.0546188, -15.322556)
+shape = SubResource("RectangleShape2D_fd4oj")
+
+[node name="CollisionShape2D4" type="CollisionShape2D" parent="TableChair" unique_id=1610018869]
+position = Vector2(45.391243, -16.171738)
+shape = SubResource("RectangleShape2D_fd4oj")
+
+[node name="CollisionShape2D7" type="CollisionShape2D" parent="TableChair" unique_id=586485339]
+position = Vector2(82.81899, 50.962017)
+shape = SubResource("RectangleShape2D_b1y7c")
+
+[node name="CollisionShape2D8" type="CollisionShape2D" parent="TableChair" unique_id=1151020867]
+position = Vector2(109.81178, 103.81117)
+shape = SubResource("RectangleShape2D_28qo6")
+
+[editable path="TableChair"]

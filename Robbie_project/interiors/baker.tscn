@@ -1,15 +1,158 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://cgs7wmsuwferb"]
 
-[ext_resource type="Script" path="res://interior.gd" id="1_interior"]
+[ext_resource type="Script" uid="uid://c5gdf5xuwdvqi" path="res://interior.gd" id="1_interior"]
 [ext_resource type="PackedScene" path="res://npc.tscn" id="2_npc"]
+[ext_resource type="PackedScene" uid="uid://qgbhqca4jph2" path="res://interiors/furniture.tscn" id="3_mlxxy"]
+[ext_resource type="Texture2D" uid="uid://bh4xtuow44jxp" path="res://Medieval Free Pack ( Dev Essentials ).png" id="4_6j1c6"]
 
-[node name="Baker" type="Node2D"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_mlxxy"]
+size = Vector2(48, 25.000008)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_6j1c6"]
+size = Vector2(48, 27.333336)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_h7oqx"]
+size = Vector2(48, 33.5)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_34pq7"]
+size = Vector2(44.66667, 30.166672)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_88t5j"]
+size = Vector2(27.666672, 37)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lujr6"]
+size = Vector2(66.33334, 30.416674)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_rc0i4"]
+size = Vector2(134.5, 29.5)
+
+[node name="Baker" type="Node2D" unique_id=294014795]
 script = ExtResource("1_interior")
 building_name = "Baker"
-room_tiles = 14
 
-[node name="Baker" parent="." instance=ExtResource("2_npc")]
-position = Vector2(336, 168.0)
+[node name="Baker" parent="." unique_id=926542229 instance=ExtResource("2_npc")]
+position = Vector2(241, 176)
 character = "Baker"
-color = Color(0.627, 0.478, 0.290, 1)
-lines = PackedStringArray("Up before dawn every day, detective. I see things.", "There was a light on in the inn's guest rooms long after closing.", "Here, have a roll. You look like you haven't eaten.")
+color = Color(0.627, 0.478, 0.29, 1)
+lines = PackedStringArray("Up before dawn every day, detective. I see things.", "There was a light on in the inn\'s guest rooms long after closing.", "Here, have a roll. You look like you haven\'t eaten.")
+
+[node name="Oven" parent="." unique_id=616606889 instance=ExtResource("3_mlxxy")]
+position = Vector2(124.00001, 128)
+scale = Vector2(3, 3)
+
+[node name="Table2" parent="." unique_id=1733529023 instance=ExtResource("3_mlxxy")]
+position = Vector2(283, 542)
+scale = Vector2(3, 3)
+
+[node name="Sprite2D" parent="Table2" index="0" unique_id=395774750]
+position = Vector2(-4.354162, 10.166663)
+scale = Vector2(0.992647, 0.68840605)
+region_rect = Rect2(335.05588, 180.89764, 51.08725, 46.12648)
+
+[node name="CollisionShape2D" parent="Table2" index="1" unique_id=1922214076]
+position = Vector2(-5.666664, 9.833328)
+shape = SubResource("RectangleShape2D_mlxxy")
+
+[node name="Table4" parent="." unique_id=281068162 instance=ExtResource("3_mlxxy")]
+position = Vector2(283, 542)
+scale = Vector2(3, 3)
+
+[node name="Sprite2D" parent="Table4" index="0" unique_id=395774750]
+position = Vector2(92.00001, 10.33333)
+scale = Vector2(0.992647, 0.68840605)
+region_rect = Rect2(335.05588, 180.89764, 51.08725, 46.12648)
+
+[node name="CollisionShape2D" parent="Table4" index="1" unique_id=1922214076]
+position = Vector2(90.333336, 9)
+shape = SubResource("RectangleShape2D_6j1c6")
+
+[node name="Table" parent="." unique_id=408161604 instance=ExtResource("3_mlxxy")]
+position = Vector2(167, 524)
+scale = Vector2(3, 3)
+
+[node name="Sprite2D" parent="Table" index="0" unique_id=395774750]
+position = Vector2(-15.333332, -16.666664)
+scale = Vector2(0.9575164, 0.7307691)
+region_rect = Rect2(397.99237, 176.85587, 51.66461, 52)
+
+[node name="CollisionShape2D" parent="Table" index="1" unique_id=1922214076]
+position = Vector2(-15.333332, -19.083328)
+shape = SubResource("RectangleShape2D_h7oqx")
+
+[node name="Table5" parent="." unique_id=427300648 instance=ExtResource("3_mlxxy")]
+position = Vector2(167, 524)
+scale = Vector2(3, 3)
+
+[node name="Sprite2D" parent="Table5" index="0" unique_id=395774750]
+position = Vector2(78.333336, -18.999998)
+scale = Vector2(0.9575164, 0.7307691)
+region_rect = Rect2(397.99237, 176.85587, 51.66461, 52)
+
+[node name="CollisionShape2D" parent="Table5" index="1" unique_id=1922214076]
+position = Vector2(77.66667, -20.083328)
+shape = SubResource("RectangleShape2D_34pq7")
+
+[node name="Table3" parent="." unique_id=1169770777 instance=ExtResource("3_mlxxy")]
+position = Vector2(167, 524)
+scale = Vector2(3, 3)
+
+[node name="Sprite2D" parent="Table3" index="0" unique_id=395774750]
+position = Vector2(57, -128.55609)
+scale = Vector2(0.93627465, 1.0570863)
+region_rect = Rect2(482.82922, 136.73628, 27.677002, 37.22078)
+
+[node name="CollisionShape2D" parent="Table3" index="1" unique_id=1922214076]
+position = Vector2(57.166668, -126.833336)
+shape = SubResource("RectangleShape2D_88t5j")
+
+[node name="CounterDishes" parent="." unique_id=167506003 instance=ExtResource("3_mlxxy")]
+position = Vector2(607, 783)
+scale = Vector2(3, 3)
+
+[node name="Sprite2D" parent="CounterDishes" index="0" unique_id=395774750]
+position = Vector2(-30.666672, -228.66667)
+region_rect = Rect2(237.73447, 131.32082, 67.451416, 30.275223)
+
+[node name="CollisionShape2D" parent="CounterDishes" index="1" unique_id=1922214076]
+position = Vector2(-30.333344, -228.79166)
+shape = SubResource("RectangleShape2D_lujr6")
+
+[node name="Counter" parent="." unique_id=718200188 instance=ExtResource("3_mlxxy")]
+position = Vector2(463, 389.00003)
+scale = Vector2(3, 3)
+
+[node name="Sprite2D" parent="Counter" index="0" unique_id=395774750]
+position = Vector2(-105.333336, -35.333347)
+region_rect = Rect2(238, 102.53802, 67, 25.923988)
+
+[node name="Sprite2D" type="Sprite2D" parent="Counter/Sprite2D" index="0" unique_id=695200563]
+position = Vector2(64.000015, -1.9073486e-05)
+texture = ExtResource("4_6j1c6")
+region_enabled = true
+region_rect = Rect2(238, 102.53802, 67, 25.923988)
+
+[node name="Sprite2D2" type="Sprite2D" parent="Counter/Sprite2D" index="1" unique_id=1947254393]
+position = Vector2(64.000015, -1.9073486e-05)
+texture = ExtResource("4_6j1c6")
+region_enabled = true
+region_rect = Rect2(238, 102.53802, 67, 25.923988)
+
+[node name="CollisionShape2D" parent="Counter" index="1" unique_id=1922214076]
+position = Vector2(-72.66669, -34.250015)
+shape = SubResource("RectangleShape2D_rc0i4")
+
+[node name="Sprite2D3" type="Sprite2D" parent="." unique_id=991143149]
+position = Vector2(527.00006, 280)
+rotation = 1.5750314
+scale = Vector2(2.873134, 3)
+texture = ExtResource("4_6j1c6")
+region_enabled = true
+region_rect = Rect2(176.79562, 35.559677, 67, 44.2275)
+
+[editable path="Table2"]
+[editable path="Table4"]
+[editable path="Table"]
+[editable path="Table5"]
+[editable path="Table3"]
+[editable path="CounterDishes"]
+[editable path="Counter"]

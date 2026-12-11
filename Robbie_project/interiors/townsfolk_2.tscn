@@ -1,15 +1,226 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://bp4w4dtjj276v"]
 
-[ext_resource type="Script" path="res://interior.gd" id="1_interior"]
+[ext_resource type="Script" uid="uid://c5gdf5xuwdvqi" path="res://interior.gd" id="1_interior"]
 [ext_resource type="PackedScene" path="res://npc.tscn" id="2_npc"]
+[ext_resource type="Texture2D" uid="uid://bmovs0neiyrp7" path="res://interiors/barber_tiles.png" id="3_hsuub"]
+[ext_resource type="PackedScene" uid="uid://qgbhqca4jph2" path="res://interiors/furniture.tscn" id="4_7emc8"]
+[ext_resource type="Texture2D" uid="uid://bh4xtuow44jxp" path="res://Medieval Free Pack ( Dev Essentials ).png" id="5_6k37w"]
 
-[node name="Townsfolk2" type="Node2D"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_yt1bg"]
+size = Vector2(20.666672, 74.83334)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ic0ta"]
+size = Vector2(138.33334, 13.166664)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_mc5n1"]
+size = Vector2(73.91667, 20.416666)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_cgkbe"]
+size = Vector2(24.958336, 35.437508)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_balub"]
+size = Vector2(16.958328, 29.770847)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_s361l"]
+size = Vector2(9.124998, 38.77085)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_kquca"]
+size = Vector2(18.291626, 29.770847)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_xavx3"]
+size = Vector2(11.999996, 29.770847)
+
+[node name="Townsfolk1" type="Node2D" unique_id=2104079083]
 script = ExtResource("1_interior")
-building_name = "Townsfolk 2"
+building_name = "Townsfolk 1"
 room_tiles = 12
 
-[node name="WidowMaggie" parent="." instance=ExtResource("2_npc")]
-position = Vector2(288, 168.0)
-character = "Widow Maggie"
-color = Color(0.541, 0.478, 0.604, 1)
-lines = PackedStringArray("Oh, detective! Come in, come in.", "I don't go to the inn. Nasty place, full of drink.", "But I saw someone on the back path by the woods that night.")
+[node name="Barber" parent="." unique_id=652403349 instance=ExtResource("2_npc")]
+position = Vector2(195, 169)
+character = "Barber"
+color = Color(0.416, 0.416, 0.478, 1)
+lines = PackedStringArray("Fancy a shave, detective? On the house.", "People talk in the chair. You\'d be amazed what I hear.", "Word is the {victim} had a secret or two.")
+
+[node name="Barber2" type="StaticBody2D" parent="." unique_id=1587719242]
+
+[node name="Sprite2D3" type="Sprite2D" parent="Barber2" unique_id=650024230]
+position = Vector2(340.00003, 74)
+scale = Vector2(1.4615391, 1.7656251)
+texture = ExtResource("3_hsuub")
+region_enabled = true
+region_rect = Rect2(36, 10, 26, 32)
+
+[node name="Sprite2D4" type="Sprite2D" parent="Barber2" unique_id=1922536693]
+position = Vector2(247.00005, 75)
+scale = Vector2(1.4615391, 1.7656251)
+texture = ExtResource("3_hsuub")
+region_enabled = true
+region_rect = Rect2(36, 10, 26, 32)
+
+[node name="Sprite2D5" type="Sprite2D" parent="Barber2" unique_id=564565638]
+position = Vector2(137.00005, 76)
+scale = Vector2(1.4615391, 1.7656251)
+texture = ExtResource("3_hsuub")
+region_enabled = true
+region_rect = Rect2(36, 10, 26, 32)
+
+[node name="Sprite2D2" type="Sprite2D" parent="Barber2" unique_id=752981530]
+position = Vector2(441.00003, 74.74999)
+scale = Vector2(1.4615391, 1.7656251)
+texture = ExtResource("3_hsuub")
+region_enabled = true
+region_rect = Rect2(36, 10, 26, 32)
+
+[node name="Sprite2D6" type="Sprite2D" parent="Barber2" unique_id=2141045634]
+position = Vector2(456.00003, 99.74999)
+scale = Vector2(1.4615391, 1.7656251)
+texture = ExtResource("3_hsuub")
+region_enabled = true
+region_rect = Rect2(4, 6, 28, 36)
+
+[node name="Sprite2D10" type="Sprite2D" parent="Barber2" unique_id=642130479]
+position = Vector2(446, 232.00003)
+scale = Vector2(3.1744277, 1.8831145)
+texture = ExtResource("3_hsuub")
+region_enabled = true
+region_rect = Rect2(98, 10, 50, 32)
+
+[node name="Sprite2D13" type="Sprite2D" parent="Barber2" unique_id=741786500]
+position = Vector2(334, 232)
+scale = Vector2(2.0872157, 1.8831145)
+texture = ExtResource("3_hsuub")
+region_enabled = true
+region_rect = Rect2(66, 10, 28, 32)
+
+[node name="Sprite2D14" type="Sprite2D" parent="Barber2" unique_id=1963580763]
+position = Vector2(332, 283)
+scale = Vector2(2.0872157, 1.8831145)
+texture = ExtResource("3_hsuub")
+region_enabled = true
+region_rect = Rect2(228, 24, 16, 18)
+
+[node name="Sprite2D15" type="Sprite2D" parent="Barber2" unique_id=262331287]
+position = Vector2(58.999996, 106.444824)
+scale = Vector2(2.2254274, 2.8128858)
+texture = ExtResource("3_hsuub")
+region_enabled = true
+region_rect = Rect2(152, 4, 11, 38)
+
+[node name="Sprite2D11" type="Sprite2D" parent="Barber2" unique_id=2050261749]
+position = Vector2(82.00003, 471.00003)
+rotation = -1.5829319
+scale = Vector2(3.1744277, 1.8831145)
+texture = ExtResource("3_hsuub")
+region_enabled = true
+region_rect = Rect2(168, 4, 34, 38)
+
+[node name="Sprite2D12" type="Sprite2D" parent="Barber2" unique_id=480622984]
+position = Vector2(82.00003, 214.00003)
+rotation = -1.5829319
+scale = Vector2(3.1744277, 1.8831145)
+texture = ExtResource("3_hsuub")
+region_enabled = true
+region_rect = Rect2(168, 4, 34, 38)
+
+[node name="Sprite2D7" type="Sprite2D" parent="Barber2" unique_id=533736181]
+position = Vector2(345, 99.74999)
+scale = Vector2(1.4615391, 1.7656251)
+texture = ExtResource("3_hsuub")
+region_enabled = true
+region_rect = Rect2(4, 6, 28, 36)
+
+[node name="Sprite2D8" type="Sprite2D" parent="Barber2" unique_id=810130632]
+position = Vector2(248.00003, 99.749985)
+scale = Vector2(1.4615391, 1.7656251)
+texture = ExtResource("3_hsuub")
+region_enabled = true
+region_rect = Rect2(4, 6, 28, 36)
+
+[node name="Sprite2D9" type="Sprite2D" parent="Barber2" unique_id=1515032768]
+position = Vector2(139.00003, 99.749985)
+scale = Vector2(1.4615391, 1.7656251)
+texture = ExtResource("3_hsuub")
+region_enabled = true
+region_rect = Rect2(4, 6, 28, 36)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Barber2" unique_id=1058040676]
+
+[node name="Table2" parent="." unique_id=616606889 instance=ExtResource("4_7emc8")]
+position = Vector2(304.81583, 444.0567)
+scale = Vector2(3, 3)
+
+[node name="Sprite2D" parent="Table2" index="0" unique_id=395774750]
+position = Vector2(64.85883, 8.0720215)
+rotation = 1.5707964
+scale = Vector2(0.85527515, 0.5907992)
+region_rect = Rect2(321.26108, 97.29181, 45.668335, 30.97049)
+
+[node name="Sprite2D2" type="Sprite2D" parent="Table2" unique_id=91879414]
+position = Vector2(64.85883, -31.261292)
+rotation = 1.5707964
+scale = Vector2(0.85527515, 0.5907992)
+texture = ExtResource("5_6k37w")
+region_enabled = true
+region_rect = Rect2(321.26108, 97.29181, 45.668335, 30.97049)
+
+[node name="Sprite2D3" type="Sprite2D" parent="Table2" unique_id=1689774880]
+position = Vector2(-30.271944, 18.981098)
+rotation = 3.1415927
+scale = Vector2(0.9091724, 0.64889824)
+texture = ExtResource("5_6k37w")
+region_enabled = true
+region_rect = Rect2(237.79828, 102.01611, 66.66525, 28.345871)
+
+[node name="Sprite2D4" type="Sprite2D" parent="Table2" unique_id=1173541254]
+position = Vector2(26.81894, 18.98111)
+rotation = 3.1415927
+scale = Vector2(0.8155093, 0.64889824)
+texture = ExtResource("5_6k37w")
+region_enabled = true
+region_rect = Rect2(237.79828, 102.01611, 66.66525, 28.345871)
+
+[node name="CollisionShape2D" parent="Table2" index="4" unique_id=1922214076]
+position = Vector2(65.06139, -11.768906)
+shape = SubResource("RectangleShape2D_yt1bg")
+
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="Table2" unique_id=1228148936]
+position = Vector2(-17.438606, 19.481094)
+shape = SubResource("RectangleShape2D_ic0ta")
+
+[node name="CollisionShape2D3" type="CollisionShape2D" parent="Table2" unique_id=98680924]
+position = Vector2(37.311394, -70.60225)
+shape = SubResource("RectangleShape2D_mc5n1")
+
+[node name="CollisionShape2D4" type="CollisionShape2D" parent="Table2" unique_id=1095013153]
+position = Vector2(-74.60528, -76.24807)
+shape = SubResource("RectangleShape2D_cgkbe")
+
+[node name="CollisionShape2D6" type="CollisionShape2D" parent="Table2" unique_id=716361975]
+position = Vector2(-55.917778, -119.23766)
+shape = SubResource("RectangleShape2D_balub")
+
+[node name="CollisionShape2D10" type="CollisionShape2D" parent="Table2" unique_id=1513442929]
+position = Vector2(-81.501114, -114.73766)
+shape = SubResource("RectangleShape2D_s361l")
+
+[node name="CollisionShape2D7" type="CollisionShape2D" parent="Table2" unique_id=1853534798]
+position = Vector2(-19.917778, -119.23766)
+shape = SubResource("RectangleShape2D_balub")
+
+[node name="CollisionShape2D8" type="CollisionShape2D" parent="Table2" unique_id=183490194]
+position = Vector2(11.915558, -119.23766)
+shape = SubResource("RectangleShape2D_balub")
+
+[node name="CollisionShape2D9" type="CollisionShape2D" parent="Table2" unique_id=66304129]
+position = Vector2(48.24891, -119.23766)
+shape = SubResource("RectangleShape2D_kquca")
+
+[node name="CollisionShape2D11" type="CollisionShape2D" parent="Table2" unique_id=1200274312]
+position = Vector2(9.728058, -63.352234)
+shape = SubResource("RectangleShape2D_xavx3")
+
+[node name="CollisionShape2D5" type="CollisionShape2D" parent="Table2" unique_id=910859258]
+position = Vector2(-74.605286, 11.418594)
+shape = SubResource("RectangleShape2D_cgkbe")
+
+[editable path="Table2"]

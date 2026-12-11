@@ -1,15 +1,241 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://c7pbfr7qy704x"]
 
-[ext_resource type="Script" path="res://interior.gd" id="1_interior"]
+[ext_resource type="Script" uid="uid://c5gdf5xuwdvqi" path="res://interior.gd" id="1_interior"]
 [ext_resource type="PackedScene" path="res://npc.tscn" id="2_npc"]
+[ext_resource type="PackedScene" uid="uid://qgbhqca4jph2" path="res://interiors/furniture.tscn" id="3_b82kb"]
+[ext_resource type="Texture2D" uid="uid://bh4xtuow44jxp" path="res://Medieval Free Pack ( Dev Essentials ).png" id="4_nfkd7"]
 
-[node name="Butcher" type="Node2D"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_qaqy4"]
+size = Vector2(52, 78.5)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_m5r85"]
+size = Vector2(40, 45.625008)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_7gltn"]
+size = Vector2(19.117668, 95.896194)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_np8e8"]
+size = Vector2(19.117668, 80.98949)
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_diekq"]
+load_path = "res://.godot/imported/butchershop_2.png-5369287563522907f6e9748ba56765d8.ctex"
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_mtrps"]
+size = Vector2(10.558767, 61.779022)
+
+[node name="Butcher" type="Node2D" unique_id=1898530760]
 script = ExtResource("1_interior")
 building_name = "Butcher"
-room_tiles = 14
 
-[node name="Butcher" parent="." instance=ExtResource("2_npc")]
-position = Vector2(336, 168.0)
+[node name="Butcher" parent="." unique_id=123762700 instance=ExtResource("2_npc")]
+position = Vector2(140, 127)
 character = "Butcher"
 color = Color(0.541, 0.227, 0.227, 1)
-lines = PackedStringArray("Fresh cuts this morning, if you're buying.", "Knives go missing round here sometimes. Not mine, mind.", "I heard shouting from the inn late that night.")
+lines = PackedStringArray("Fresh cuts this morning, if you\'re buying.", "Knives go missing round here sometimes. Not mine, mind.", "I heard shouting from the inn late that night.")
+
+[node name="Table" parent="." unique_id=616606889 instance=ExtResource("3_b82kb")]
+position = Vector2(235.11972, 204.11426)
+scale = Vector2(3, 3)
+
+[node name="Sprite2D" parent="Table" index="0" unique_id=395774750]
+position = Vector2(101.310616, -12.268693)
+rotation = 1.5684851
+scale = Vector2(1.2323775, 1)
+region_rect = Rect2(112, 102.36876, 64.68828, 56.63124)
+
+[node name="Sprite2D5" type="Sprite2D" parent="Table" unique_id=1720242465]
+position = Vector2(-32.362625, 104.07441)
+rotation = -1.5733775
+scale = Vector2(1.1038617, 1)
+texture = ExtResource("4_nfkd7")
+region_enabled = true
+region_rect = Rect2(112, 102.36876, 64.68828, 56.63124)
+
+[node name="Sprite2D2" type="Sprite2D" parent="Table" unique_id=165781469]
+position = Vector2(-20.706835, 15.684191)
+rotation = -0.0004218817
+scale = Vector2(1.2323775, 0.7599188)
+texture = ExtResource("4_nfkd7")
+region_enabled = true
+region_rect = Rect2(239.77057, 103.09781, 64.39697, 26.043167)
+
+[node name="Sprite2D8" type="Sprite2D" parent="Table" unique_id=2120494547]
+position = Vector2(31.960089, 48.62859)
+rotation = -0.00042188168
+scale = Vector2(1.2323775, 0.75991875)
+texture = ExtResource("4_nfkd7")
+region_enabled = true
+region_rect = Rect2(175.82991, 34.16726, 65.09215, 46.792572)
+
+[node name="Sprite2D4" type="Sprite2D" parent="Table" unique_id=1190154182]
+position = Vector2(109.29343, 128.9619)
+rotation = -0.0004218817
+scale = Vector2(1.2323775, 0.8257029)
+texture = ExtResource("4_nfkd7")
+region_enabled = true
+region_rect = Rect2(176.58403, 133.2233, 31.109192, 28.077011)
+
+[node name="Sprite2D7" type="Sprite2D" parent="Table" unique_id=923487067]
+position = Vector2(109.96009, 105.96193)
+rotation = -0.0004218817
+scale = Vector2(1.2323775, 0.8257029)
+texture = ExtResource("4_nfkd7")
+region_enabled = true
+region_rect = Rect2(176.64958, 99.91998, 31.778275, 28.077011)
+
+[node name="Sprite2D3" type="Sprite2D" parent="Table" unique_id=1117692498]
+position = Vector2(-54.18805, -24.280258)
+rotation = -1.5729882
+scale = Vector2(0.8767067, 0.6397893)
+texture = ExtResource("4_nfkd7")
+region_enabled = true
+region_rect = Rect2(238.6095, 129.61652, 67.07138, 30.31311)
+
+[node name="CollisionShape2D" parent="Table" index="7" unique_id=1922214076]
+position = Vector2(102.626755, -11.70475)
+shape = SubResource("RectangleShape2D_qaqy4")
+
+[node name="CollisionShape2D4" type="CollisionShape2D" parent="Table" unique_id=1974156742]
+position = Vector2(-33.70659, 103.628586)
+shape = SubResource("RectangleShape2D_qaqy4")
+
+[node name="CollisionShape2D5" type="CollisionShape2D" parent="Table" unique_id=1586305311]
+position = Vector2(109.9601, 117.441086)
+shape = SubResource("RectangleShape2D_m5r85")
+
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="Table" unique_id=792984990]
+position = Vector2(-53.70658, -14.996418)
+shape = SubResource("RectangleShape2D_7gltn")
+
+[node name="CollisionShape2D3" type="CollisionShape2D" parent="Table" unique_id=1794412763]
+position = Vector2(-20.53777, 14.641876)
+rotation = 1.5666054
+shape = SubResource("RectangleShape2D_np8e8")
+
+[node name="Meat" type="StaticBody2D" parent="." unique_id=70327836]
+
+[node name="Sprite2D" type="Sprite2D" parent="Meat" unique_id=2085912239]
+position = Vector2(600, 166)
+rotation = 1.580384
+scale = Vector2(1.4771107, 1.377688)
+texture = SubResource("CompressedTexture2D_diekq")
+region_enabled = true
+region_rect = Rect2(128.04251, 97.216705, 65.39783, 31.177261)
+
+[node name="Sprite2D6" type="Sprite2D" parent="Meat" unique_id=493451996]
+position = Vector2(107.000015, 239)
+rotation = -0.005336444
+scale = Vector2(1.345938, 0.99523413)
+texture = SubResource("CompressedTexture2D_diekq")
+region_enabled = true
+region_rect = Rect2(128.04251, 97.216705, 65.39783, 31.177261)
+
+[node name="Sprite2D9" type="Sprite2D" parent="Meat" unique_id=1039477838]
+position = Vector2(114.93473, 436.03238)
+rotation = -0.005336444
+scale = Vector2(1.2168876, 0.99523413)
+texture = SubResource("CompressedTexture2D_diekq")
+region_enabled = true
+region_rect = Rect2(160.14478, 63.81299, 94.10474, 32.624954)
+
+[node name="Sprite2D12" type="Sprite2D" parent="Meat" unique_id=979785302]
+position = Vector2(119.000015, 597)
+rotation = -0.005336444
+scale = Vector2(1.2168876, 0.99523413)
+texture = SubResource("CompressedTexture2D_diekq")
+region_enabled = true
+region_rect = Rect2(98.151886, 257.84998, 94.10474, 27.458344)
+
+[node name="Sprite2D10" type="Sprite2D" parent="Meat" unique_id=188086795]
+position = Vector2(81.2747, 521.48004)
+rotation = -1.5634531
+scale = Vector2(1.0354171, 0.9217745)
+texture = SubResource("CompressedTexture2D_diekq")
+region_enabled = true
+region_rect = Rect2(92.63257, 224.6406, 94.10474, 33.670593)
+
+[node name="Sprite2D3" type="Sprite2D" parent="Meat" unique_id=612116561]
+position = Vector2(551, 255.00002)
+rotation = 3.1518238
+scale = Vector2(1.4771107, 1.377688)
+texture = SubResource("CompressedTexture2D_diekq")
+region_enabled = true
+region_rect = Rect2(35.080276, 131.2836, 61.810265, 31.177261)
+
+[node name="Sprite2D7" type="Sprite2D" parent="Meat" unique_id=694638667]
+position = Vector2(189.00002, 240)
+rotation = 3.1518238
+scale = Vector2(1.2628937, 0.99637294)
+texture = SubResource("CompressedTexture2D_diekq")
+region_enabled = true
+region_rect = Rect2(35.080276, 131.2836, 61.846703, 31.177261)
+
+[node name="Sprite2D4" type="Sprite2D" parent="Meat" unique_id=257116072]
+position = Vector2(597, 82.99997)
+rotation = 3.1518238
+scale = Vector2(1.4771107, 1.377688)
+texture = SubResource("CompressedTexture2D_diekq")
+region_enabled = true
+region_rect = Rect2(96.85106, 129.43011, 29.845184, 31.177261)
+
+[node name="Sprite2D8" type="Sprite2D" parent="Meat" unique_id=139581759]
+position = Vector2(253.00003, 241)
+rotation = 3.1518238
+scale = Vector2(0.99981177, 0.8080413)
+texture = SubResource("CompressedTexture2D_diekq")
+region_enabled = true
+region_rect = Rect2(96.85106, 129.43011, 29.845184, 31.177261)
+
+[node name="Sprite2D2" type="Sprite2D" parent="Meat" unique_id=1960801140]
+position = Vector2(544, 79)
+rotation = -0.0025589163
+scale = Vector2(0.9878304, 0.8349627)
+texture = SubResource("CompressedTexture2D_diekq")
+region_enabled = true
+region_rect = Rect2(195.5989, 103.56816, 58.613953, 61.75804)
+
+[node name="Sprite2D5" type="Sprite2D" parent="Meat" unique_id=964486813]
+position = Vector2(72.99999, 328.99997)
+rotation = -1.5737387
+scale = Vector2(1.3499794, 0.62974)
+texture = SubResource("CompressedTexture2D_diekq")
+region_enabled = true
+region_rect = Rect2(33.6568, 7.851639, 126.83873, 57.11042)
+
+[node name="Sprite2D13" type="Sprite2D" parent="Meat" unique_id=750194214]
+position = Vector2(570, 449)
+rotation = 0.007373214
+scale = Vector2(1.7175969, 1.1426152)
+texture = SubResource("CompressedTexture2D_diekq")
+region_enabled = true
+region_rect = Rect2(192.48132, 228.88371, 61.38121, 57.110428)
+
+[node name="Sprite2D14" type="Sprite2D" parent="Meat" unique_id=1851457823]
+position = Vector2(476.99994, 448)
+rotation = 0.007373214
+scale = Vector2(1.7175969, 1.1426152)
+texture = SubResource("CompressedTexture2D_diekq")
+region_enabled = true
+region_rect = Rect2(192.48132, 228.88371, 61.38121, 57.110428)
+
+[node name="Sprite2D15" type="Sprite2D" parent="Meat" unique_id=1995442879]
+position = Vector2(383.04004, 442.57037)
+rotation = 0.007373214
+scale = Vector2(1.7175969, 1.148192)
+texture = SubResource("CompressedTexture2D_diekq")
+region_enabled = true
+region_rect = Rect2(191.84616, 289.2229, 61.38121, 57.110428)
+
+[node name="CollisionShape2D6" type="CollisionShape2D" parent="Meat" unique_id=713436908]
+position = Vector2(471.56277, 445.68698)
+rotation = 1.5666054
+scale = Vector2(3.000001, 3.000001)
+shape = SubResource("RectangleShape2D_7gltn")
+
+[node name="CollisionShape2D7" type="CollisionShape2D" parent="Meat" unique_id=766515101]
+position = Vector2(71.16235, 345.1309)
+rotation = -0.0101957405
+scale = Vector2(3.000001, 3.000001)
+shape = SubResource("RectangleShape2D_mtrps")
+
+[editable path="Table"]
