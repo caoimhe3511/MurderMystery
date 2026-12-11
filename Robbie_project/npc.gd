@@ -2,6 +2,8 @@
 extends StaticBody2D
 ## A standing NPC. Walk up to them and press E to talk.
 ## Add one to any scene: drag npc.tscn into the room, then set character, colour and lines in the Inspector.
+## The current story (stories.gd) decides what story characters say; "lines" is only used
+## for characters the story doesn't mention.
 ## In lines, {victim} is replaced with the victim's name (e.g. "the {victim}" -> "the blacksmith").
 ## If this character is the victim, they don't appear.
 
@@ -50,18 +52,22 @@ func _ready() -> void:
 
 func _on_body_entered(body: Node) -> void:
 	if body is CharacterBody2D:
-		Game.set_nearby_npc(self)
+		Game.set_nearby(self)
 
 
 func _on_body_exited(body: Node) -> void:
 	if body is CharacterBody2D:
-		Game.clear_nearby_npc(self)
+		Game.clear_nearby(self)
 
 
-func talk(player_pos: Vector2) -> void:
+func get_prompt() -> String:
+	return "[E] Talk to %s" % character
+
+
+func interact(player_pos: Vector2) -> void:
 	facing = (player_pos - global_position).normalized()
 	queue_redraw()
-	Game.start_dialogue(character, lines)
+	Game.talk_to(character, lines)
 
 
 func _draw() -> void:

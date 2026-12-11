@@ -7,6 +7,7 @@ extends Node2D
 const LightUtil := preload("res://light_util.gd")
 const PlayerScript := preload("res://player.gd")
 const VillageScript := preload("res://village.gd")
+const ClueScript := preload("res://clue.gd")
 
 const T := 48.0
 const DARKNESS := Color(0.07, 0.08, 0.10)
@@ -95,6 +96,8 @@ func _ready() -> void:
 		_add_box(Rect2(Vector2(_mat_tile(i)), Vector2.ONE), area)
 		area.body_entered.connect(_on_exit_entered.bind(i))
 
+	_spawn_clues()
+
 	player = PlayerScript.new()
 	player.name = "Detective"
 	add_child(player)
@@ -104,6 +107,21 @@ func _ready() -> void:
 		player.teleport(Vector2(n, n) * T * 0.5)
 	else:
 		player.teleport((Vector2(_spawn_tile(door)) + Vector2(0.5, 0.5)) * T)
+
+
+## Places this building's clues (from the current story) in the room corners.
+func _spawn_clues() -> void:
+	var n := room_tiles
+	var slots := [Vector2i(3, n - 4), Vector2i(n - 4, n - 4), Vector2i(3, 4), Vector2i(n - 4, 4)]
+	var i := 0
+	for c in Game.clues_for(building_name):
+		var clue := ClueScript.new()
+		clue.item = c.item
+		clue.searchable = c.searchable
+		clue.name = "Clue_%s" % c.item.id
+		clue.position = (Vector2(slots[i % slots.size()]) + Vector2(0.5, 0.5)) * T
+		add_child(clue)
+		i += 1
 
 
 func _add_box(tile_rect: Rect2, parent: Node) -> void:

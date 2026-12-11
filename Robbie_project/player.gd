@@ -76,7 +76,7 @@ func _axis(neg_key: Key, pos_key: Key, neg_action: String, pos_action: String) -
 
 
 func _physics_process(_delta: float) -> void:
-	if frozen or Game.in_dialogue:
+	if frozen or Game.in_dialogue or Game.inventory_open or Game.game_over:
 		velocity = Vector2.ZERO
 		return
 	var dir := Vector2(
