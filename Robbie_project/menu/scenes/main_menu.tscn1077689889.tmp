@@ -1,0 +1,106 @@
+[gd_scene format=3 uid="uid://cwfave42k8a34"]
+
+[ext_resource type="Script" uid="uid://ctaduu3j5o64r" path="res://menu/scripts/main_menu.gd" id="1_l6cm7"]
+[ext_resource type="FontFile" uid="uid://bmg0f4ko8txt5" path="res://menu/fonts/ManufacturingConsent-Regular.ttf" id="2_bqqt6"]
+[ext_resource type="FontFile" uid="uid://bggbk8dxju0ka" path="res://menu/fonts/IMFellEnglish-Italic.ttf" id="3_wu84c"]
+
+[sub_resource type="Gradient" id="Gradient_qh0ny"]
+offsets = PackedFloat32Array(0.29375, 1)
+colors = PackedColorArray(0.25882354, 0.015686275, 0.13725491, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_t8ybq"]
+gradient = SubResource("Gradient_qh0ny")
+fill = 1
+fill_from = Vector2(0.51953125, 0.4921875)
+fill_to = Vector2(1, 1)
+
+[node name="MainMenu" type="Control" unique_id=705350107]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_l6cm7")
+
+[node name="Background" type="ColorRect" parent="." unique_id=1674229603]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.25882354, 0.015686275, 0.13725491, 1)
+
+[node name="Vignette" type="TextureRect" parent="." unique_id=327885091]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_t8ybq")
+expand_mode = 1
+
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=1980301969]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer" unique_id=1779782426]
+custom_minimum_size = Vector2(250, 50)
+layout_mode = 2
+theme_override_constants/separation = 15
+
+[node name="Title" type="Label" parent="CenterContainer/VBoxContainer" unique_id=579536625]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7882353, 0.63529414, 0.15294118, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(0.22745098, 0.050980393, 0.0627451, 1)
+theme_override_constants/shadow_offset_x = 4
+theme_override_constants/shadow_offset_y = 4
+theme_override_constants/outline_size = 6
+theme_override_fonts/font = ExtResource("2_bqqt6")
+theme_override_font_sizes/font_size = 100
+text = "Murder Mystery"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="CenterContainer/VBoxContainer" unique_id=239649187]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9098039, 0.8627451, 0.7529412, 1)
+theme_override_fonts/font = ExtResource("3_wu84c")
+theme_override_font_sizes/font_size = 30
+text = "Someone in this village is a killer
+"
+horizontal_alignment = 1
+
+[node name="Divider" type="ColorRect" parent="CenterContainer/VBoxContainer" unique_id=599100000]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+color = Color(0.7882353, 0.63529414, 0.15294118, 1)
+
+[node name="Spacer" type="Control" parent="CenterContainer/VBoxContainer" unique_id=515371899]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+
+[node name="NewGameButton" type="Button" parent="CenterContainer/VBoxContainer" unique_id=821364932]
+custom_minimum_size = Vector2(250, 50)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "New Game"
+
+[node name="ContinueButton" type="Button" parent="CenterContainer/VBoxContainer" unique_id=308211769]
+custom_minimum_size = Vector2(250, 50)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Continue"
+
+[node name="QuitButton" type="Button" parent="CenterContainer/VBoxContainer" unique_id=1336935263]
+custom_minimum_size = Vector2(250, 50)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Quit"

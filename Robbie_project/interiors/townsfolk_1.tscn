@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bx72nhqd1csb"]
 
 [ext_resource type="Script" uid="uid://c5gdf5xuwdvqi" path="res://interior.gd" id="1_interior"]
-[ext_resource type="PackedScene" path="res://npc.tscn" id="2_npc"]
+[ext_resource type="PackedScene" uid="uid://c66abvlc7xtbb" path="res://npc.tscn" id="2_npc"]
 [ext_resource type="PackedScene" uid="uid://qgbhqca4jph2" path="res://interiors/furniture.tscn" id="3_ktnfc"]
 [ext_resource type="Texture2D" uid="uid://bh4xtuow44jxp" path="res://Medieval Free Pack ( Dev Essentials ).png" id="5_ufhng"]
 [ext_resource type="Texture2D" uid="uid://wjoepvul2rux" path="res://interiors/bar_tiles.png" id="5_wcmjm"]
@@ -30,13 +30,13 @@ building_name = "Townsfolk 2"
 room_tiles = 12
 
 [node name="WidowMaggie" parent="." unique_id=135815098 instance=ExtResource("2_npc")]
-position = Vector2(331, 193)
+position = Vector2(427, 416)
 character = "Widow Maggie"
 color = Color(0.541, 0.478, 0.604, 1)
 lines = PackedStringArray("Oh, detective! Come in, come in.", "I don\'t go to the inn. Nasty place, full of drink.", "But I saw someone on the back path by the woods that night.")
 
 [node name="Barman" parent="." unique_id=1200090242 instance=ExtResource("2_npc")]
-position = Vector2(231, 162)
+position = Vector2(320, 228)
 character = "Barman"
 color = Color(0.227, 0.353, 0.478, 1)
 lines = PackedStringArray("What\'ll it be? Only joking. Bar\'s shut till this is sorted.", "I poured drinks for everyone that night. Saw the fight up close.", "Someone slipped upstairs while it was kicking off. Didn\'t see who.")
@@ -50,15 +50,12 @@ position = Vector2(2.4292994, -6.1958666)
 scale = Vector2(0.31249997, 0.3224588)
 region_rect = Rect2(293, 174, 37, 33)
 
-[node name="Sprite2D2" type="Sprite2D" parent="Furniture" unique_id=719118426]
-position = Vector2(18.179302, -27.981834)
-scale = Vector2(0.31249997, 0.3224588)
-texture = ExtResource("5_ufhng")
-region_enabled = true
-region_rect = Rect2(293, 174, 37, 33)
+[node name="CollisionShape2D" parent="Furniture" index="1" unique_id=1922214076]
+position = Vector2(23.054302, -56.675552)
+shape = SubResource("RectangleShape2D_lvud0")
 
-[node name="Sprite2D3" type="Sprite2D" parent="Furniture" unique_id=550522314]
-position = Vector2(-5.5706997, -24.26228)
+[node name="Sprite2D2" type="Sprite2D" parent="Furniture" unique_id=719118426]
+position = Vector2(23.679302, -32.764122)
 scale = Vector2(0.31249997, 0.3224588)
 texture = ExtResource("5_ufhng")
 region_enabled = true
@@ -86,14 +83,14 @@ region_enabled = true
 region_rect = Rect2(514, 183, 12, 24)
 
 [node name="Sprite2D7" type="Sprite2D" parent="Furniture" unique_id=593367577]
-position = Vector2(31.929302, -3.5390415)
+position = Vector2(-5.8207016, -35.952312)
 scale = Vector2(0.31249997, 0.3224588)
 texture = ExtResource("5_ufhng")
 region_enabled = true
 region_rect = Rect2(514, 183, 12, 24)
 
 [node name="Sprite2D8" type="Sprite2D" parent="Furniture" unique_id=1256378455]
-position = Vector2(26.304302, -26.387741)
+position = Vector2(31.304302, -32.764122)
 scale = Vector2(0.31249997, 0.3224588)
 texture = ExtResource("5_ufhng")
 region_enabled = true
@@ -101,13 +98,6 @@ region_rect = Rect2(514, 183, 12, 24)
 
 [node name="Sprite2D9" type="Sprite2D" parent="Furniture" unique_id=1910611430]
 position = Vector2(10.3043, -4.070408)
-scale = Vector2(0.31249997, 0.3224588)
-texture = ExtResource("5_ufhng")
-region_enabled = true
-region_rect = Rect2(514, 183, 12, 24)
-
-[node name="Sprite2D10" type="Sprite2D" parent="Furniture" unique_id=205928008]
-position = Vector2(2.3042994, -23.55379)
 scale = Vector2(0.31249997, 0.3224588)
 texture = ExtResource("5_ufhng")
 region_enabled = true
@@ -127,22 +117,15 @@ texture = ExtResource("5_ufhng")
 region_enabled = true
 region_rect = Rect2(466, 183, 12, 24)
 
-[node name="Sprite2D16" type="Sprite2D" parent="Furniture" unique_id=1453945602]
-position = Vector2(-13.320703, -22.49106)
-scale = Vector2(0.31249997, 0.3224588)
-texture = ExtResource("5_ufhng")
-region_enabled = true
-region_rect = Rect2(466, 183, 12, 24)
-
 [node name="Sprite2D17" type="Sprite2D" parent="Furniture" unique_id=1220912990]
-position = Vector2(10.304299, -26.033495)
+position = Vector2(15.1793, -31.878511)
 scale = Vector2(0.31249997, 0.3224588)
 texture = ExtResource("5_ufhng")
 region_enabled = true
 region_rect = Rect2(466, 183, 12, 24)
 
 [node name="Sprite2D18" type="Sprite2D" parent="Furniture" unique_id=327161133]
-position = Vector2(18.1793, -5.133135)
+position = Vector2(-17.070704, -35.775192)
 scale = Vector2(0.31249997, 0.3224588)
 texture = ExtResource("5_ufhng")
 region_enabled = true
@@ -169,12 +152,8 @@ texture = ExtResource("5_ufhng")
 region_enabled = true
 region_rect = Rect2(466, 183, 12, 24)
 
-[node name="CollisionShape2D" parent="Furniture" index="18" unique_id=1922214076]
-position = Vector2(-5.5707016, -24.26228)
-shape = SubResource("RectangleShape2D_lvud0")
-
 [node name="CollisionShape2D2" type="CollisionShape2D" parent="Furniture" unique_id=186594703]
-position = Vector2(18.1793, -27.273352)
+position = Vector2(23.5543, -32.764122)
 shape = SubResource("RectangleShape2D_lvud0")
 
 [node name="CollisionShape2D3" type="CollisionShape2D" parent="Furniture" unique_id=467800003]
@@ -254,7 +233,7 @@ region_enabled = true
 region_rect = Rect2(174, 20, 28, 24)
 
 [node name="Sprite2D9" type="Sprite2D" parent="Bar" unique_id=402242107]
-position = Vector2(458, 381.00003)
+position = Vector2(169, 210.00002)
 scale = Vector2(2.6666665, 1.8819451)
 texture = ExtResource("5_wcmjm")
 region_enabled = true
@@ -288,7 +267,7 @@ position = Vector2(209, 496)
 shape = SubResource("RectangleShape2D_u6xan")
 
 [node name="CollisionShape2D6" type="CollisionShape2D" parent="Bar" unique_id=1577872776]
-position = Vector2(456, 380)
+position = Vector2(170, 212)
 shape = SubResource("RectangleShape2D_u6xan")
 
 [node name="CollisionShape2D7" type="CollisionShape2D" parent="Bar" unique_id=1791152072]

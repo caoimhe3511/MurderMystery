@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://h6ku3bjbyib8"
-path="res://.godot/imported/butchershop_2.png-33248a85126713dcef233f16520be335.ctex"
+path="res://.godot/imported/butchershop_2.png-5369287563522907f6e9748ba56765d8.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://butchershop_2.png"
-dest_files=["res://.godot/imported/butchershop_2.png-33248a85126713dcef233f16520be335.ctex"]
+source_file="res://interiors/butchershop_2.png"
+dest_files=["res://.godot/imported/butchershop_2.png-5369287563522907f6e9748ba56765d8.ctex"]
 
 [params]
 

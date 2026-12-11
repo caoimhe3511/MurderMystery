@@ -1,6 +1,19 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://c66abvlc7xtbb"]
 
-[ext_resource type="Script" path="res://npc.gd" id="1_npc"]
+[ext_resource type="Script" uid="uid://ck1aiu2ha4jrg" path="res://npc.gd" id="1_npc"]
+[ext_resource type="Texture2D" uid="uid://c1xby0elubu6r" path="res://characters/characters.png" id="2_kh24r"]
+[ext_resource type="Script" uid="uid://bo3gtyl01mvud" path="res://characters/character_sprite.gd" id="2_xxcha"]
 
-[node name="NPC" type="StaticBody2D"]
+[node name="NPC" type="StaticBody2D" unique_id=432688942]
 script = ExtResource("1_npc")
+lines = PackedStringArray("Hello, detective.")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=615393371]
+visible = false
+texture_filter = 1
+scale = Vector2(3, 3)
+texture = ExtResource("2_kh24r")
+offset = Vector2(0, -8)
+hframes = 2
+vframes = 12
+script = ExtResource("2_xxcha")

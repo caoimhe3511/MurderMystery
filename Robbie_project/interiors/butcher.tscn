@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://c7pbfr7qy704x"]
 
 [ext_resource type="Script" uid="uid://c5gdf5xuwdvqi" path="res://interior.gd" id="1_interior"]
-[ext_resource type="PackedScene" path="res://npc.tscn" id="2_npc"]
+[ext_resource type="PackedScene" uid="uid://c66abvlc7xtbb" path="res://npc.tscn" id="2_npc"]
 [ext_resource type="PackedScene" uid="uid://qgbhqca4jph2" path="res://interiors/furniture.tscn" id="3_b82kb"]
 [ext_resource type="Texture2D" uid="uid://bh4xtuow44jxp" path="res://Medieval Free Pack ( Dev Essentials ).png" id="4_nfkd7"]
 
@@ -42,6 +42,10 @@ position = Vector2(101.310616, -12.268693)
 rotation = 1.5684851
 scale = Vector2(1.2323775, 1)
 region_rect = Rect2(112, 102.36876, 64.68828, 56.63124)
+
+[node name="CollisionShape2D" parent="Table" index="1" unique_id=1922214076]
+position = Vector2(102.626755, -11.70475)
+shape = SubResource("RectangleShape2D_qaqy4")
 
 [node name="Sprite2D5" type="Sprite2D" parent="Table" unique_id=1720242465]
 position = Vector2(-32.362625, 104.07441)
@@ -90,10 +94,6 @@ scale = Vector2(0.8767067, 0.6397893)
 texture = ExtResource("4_nfkd7")
 region_enabled = true
 region_rect = Rect2(238.6095, 129.61652, 67.07138, 30.31311)
-
-[node name="CollisionShape2D" parent="Table" index="7" unique_id=1922214076]
-position = Vector2(102.626755, -11.70475)
-shape = SubResource("RectangleShape2D_qaqy4")
 
 [node name="CollisionShape2D4" type="CollisionShape2D" parent="Table" unique_id=1974156742]
 position = Vector2(-33.70659, 103.628586)

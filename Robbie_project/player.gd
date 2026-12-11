@@ -47,6 +47,9 @@ func _ready() -> void:
 	torch.shadow_filter = Light2D.SHADOW_FILTER_PCF5
 	torch.range_item_cull_mask = 3
 	add_child(torch)
+	torch.position = Vector2(0, -20)
+	add_child(preload("res://characters/detective_sprite.gd").new())
+	
 
 
 func set_camera_limits(r: Rect2) -> void:
@@ -89,16 +92,18 @@ func _physics_process(_delta: float) -> void:
 	if to_mouse.length() > 4.0:
 		facing = to_mouse.normalized()
 	torch.rotation = facing.angle()
+	torch.position = Vector2(0, -20) + facing * 14.0
 	queue_redraw()
 
 
-func _unhandled_input(event: InputEvent) -> void:
+func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F:
 		torch.enabled = not torch.enabled
 
 
 func _draw() -> void:
-	draw_circle(Vector2.ZERO, RADIUS, Color("3a3530"))                    # coat
-	draw_arc(Vector2.ZERO, RADIUS, 0, TAU, 32, Color("1a1612"), 2.0)
-	draw_circle(facing * 3.0, 10.0, Color("2a1f18"))                      # hat
-	draw_circle(facing * (RADIUS - 2.0), 4.0, Color("d8b48a"))           # face direction
+	pass
+	#draw_circle(Vector2.ZERO, RADIUS, Color("3a3530"))                    # coat
+	#draw_arc(Vector2.ZERO, RADIUS, 0, TAU, 32, Color("1a1612"), 2.0)
+	#draw_circle(facing * 3.0, 10.0, Color("2a1f18"))                      # hat
+	#draw_circle(facing * (RADIUS - 2.0), 4.0, Color("d8b48a"))           # face direction

@@ -1,6 +1,11 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://ostxikgsyytb"]
 
-[ext_resource type="Script" path="res://village.gd" id="1_village"]
+[ext_resource type="Script" uid="uid://7wm747mptptk" path="res://village.gd" id="1_village"]
+[ext_resource type="PackedScene" uid="uid://c7hafhmdl3fxc" path="res://menu/scenes/pause_menu.tscn" id="2_0xm2m"]
 
-[node name="Village" type="Node2D"]
+[node name="Village" type="Node2D" unique_id=1777140564]
+texture_filter = 1
+texture_repeat = 2
 script = ExtResource("1_village")
+
+[node name="PauseMenu" parent="." unique_id=696885154 instance=ExtResource("2_0xm2m")]

@@ -15,12 +15,13 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 [application]
 
 config/name="Murder Mystery Village"
-run/main_scene="res://main.tscn"
+run/main_scene="uid://cwfave42k8a34"
 config/features=PackedStringArray("4.7")
 
 [autoload]
 
 Game="*res://game_state.gd"
+SaveManager="*uid://dt2wwtu5y7bph"
 
 [display]
 

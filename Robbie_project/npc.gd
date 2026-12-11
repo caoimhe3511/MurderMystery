@@ -77,4 +77,4 @@ func _draw() -> void:
 	draw_circle(Vector2.ZERO, 9.0, Color("d8b48a"))                        # head
 	draw_circle(facing * (RADIUS - 3.0), 3.5, color.darkened(0.4))        # facing
 	var font := ThemeDB.fallback_font
-	draw_string(font, Vector2(-100, -RADIUS - 8), character, HORIZONTAL_ALIGNMENT_CENTER, 200, 14, Color("e8dcc8"))
+	draw_string(font, Vector2(-100, -66), character, HORIZONTAL_ALIGNMENT_CENTER, 200, 14, Color("e8dcc8"))
