@@ -23,6 +23,7 @@ func _ready() -> void:
 	var music := AudioStreamPlayer.new()
 	music.stream = preload("res://audio/DARKNESS.wav")
 	music.volume_db = -30.0
+	music.bus = "Music"
 	add_child(music)
 	music.play()
 	create_tween().tween_property(music, "volume_db", -6.0, 2.0)   # fade in over 2 seconds

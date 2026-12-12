@@ -59,6 +59,7 @@ func _ready() -> void:
 	var sound := WALK_SOUND_INSIDE if inside else WALK_SOUND
 	if ResourceLoader.exists(sound):
 		footsteps.stream = load(sound)
+	footsteps.bus = "SFX"
 	add_child(footsteps)
 	if not inside:
 		footsteps.pitch_scale = 1.5   # outside steps play 1.5x faster

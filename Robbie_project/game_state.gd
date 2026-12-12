@@ -12,6 +12,13 @@ const WALTZ_VOLUME := 0.5   # waltz plays at 50% of the normal music volume
 const VOICE_DIR := "res://voices"
 const VOICE_EXTS := ["ogg", "wav", "mp3"]
 const MINIGAME_DIR := "res://minigames"
+## Talking sounds: a short blip while a character's text types out, at a different pitch per character.
+## Sounds come from res://audio/talk/tick_01, tick_02 ... (.wav/.ogg/.mp3), played in a random order.
+## If that folder is empty, a built-in blip is used instead.
+const TALK_DIR := "res://audio/talk"
+const TALK_EVERY := 2          # one blip every 2 letters
+const TALK_VOLUME_DB := -12.0
+const NOT_SPOKEN := ["Case File", "Clue found", "Motive noted", "Case closed", "Wrong accusation"]
 
 # 1-9 forces a story for testing, 0 = random
 const FORCE_STORY := 0
@@ -58,6 +65,8 @@ var end_title: Label
 var end_text: Label
 var voice: AudioStreamPlayer
 var music: AudioStreamPlayer
+var talk: AudioStreamPlayer
+var _talk_chars := 0           # letters shown when the last blip played
 var _music_scene: Node = null   # scene the music was last chosen for
 
 # dialogue
@@ -88,11 +97,74 @@ func _ready() -> void:
 	music = AudioStreamPlayer.new()
 	music.volume_db = MUSIC_VOLUME_DB
 	add_child(music)
+	talk = AudioStreamPlayer.new()
+	talk.stream = _load_talk_sounds()
+	talk.volume_db = TALK_VOLUME_DB
+	add_child(talk)
 	_build_ui()
+	# Settings (volume, text speed, HUD) are loaded and applied before anything plays.
+	GameSettings.load_and_apply()
+	voice.bus = "Voice"
+	music.bus = "Music"
+	talk.bus = "Voice"   # the Voices setting controls talking sounds too
 	# Pause menu lives here so Esc works in every scene (village and all interiors).
 	var pause_menu := preload("res://menu/scenes/pause_menu.tscn").instantiate()
 	pause_menu.name = "PauseMenu"
 	add_child(pause_menu)
+
+
+# ---------- talking sounds ----------
+
+## Plays a blip every few letters while a character's line is typing out.
+## Silent for narration (Case File etc.), when a recorded voice line is playing, and with "Instant" text speed.
+func _update_talk_sound() -> void:
+	if not in_dialogue or typing == null or not typing.is_running():
+		return
+	if voice.playing or dialogue_name.text in NOT_SPOKEN:
+		return
+	var shown := dialogue_text.visible_characters
+	if shown - _talk_chars < TALK_EVERY:
+		return
+	_talk_chars = shown
+	if dialogue_text.text[shown - 1].strip_edges() != "":
+		talk.play()
+
+
+## All the tick_XX sounds in a randomizer: each play picks one at random, never the same twice in a row.
+func _load_talk_sounds() -> AudioStream:
+	var r := AudioStreamRandomizer.new()
+	r.playback_mode = AudioStreamRandomizer.PLAYBACK_RANDOM_NO_REPEATS
+	r.random_pitch = 1.0   # keep each character's own pitch
+	for i in range(1, 21):
+		for ext in VOICE_EXTS:
+			var path := "%s/tick_%02d.%s" % [TALK_DIR, i, ext]
+			if ResourceLoader.exists(path):
+				r.add_stream(-1, load(path))
+	return r if r.streams_count > 0 else _make_blip()
+
+
+## The same character always gets the same pitch (between 0.75 and 1.35).
+func _talk_pitch(speaker: String) -> float:
+	return 0.75 + float(absi(speaker.hash()) % 61) / 100.0
+
+
+## Built-in blip: 50 ms soft tone, made in code so no sound file is needed.
+func _make_blip() -> AudioStreamWAV:
+	var rate := 22050
+	var length := int(rate * 0.05)
+	var data := PackedByteArray()
+	data.resize(length * 2)
+	for i in length:
+		var t := float(i) / rate
+		var envelope := minf(1.0, i / 40.0) * (1.0 - float(i) / length)
+		var wave := sin(TAU * 330.0 * t) * 0.7 + signf(sin(TAU * 330.0 * t)) * 0.12
+		data.encode_s16(i * 2, int(clampf(wave * envelope, -1.0, 1.0) * 20000.0))
+	var wav := AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = rate
+	wav.stereo = false
+	wav.data = data
+	return wav
 
 
 # ---------- music ----------
@@ -100,6 +172,7 @@ func _ready() -> void:
 ## Picks the music whenever the scene changes: village track outside, waltz inside a building,
 ## nothing on the menus (the main menu plays its own).
 func _process(_delta: float) -> void:
+	_update_talk_sound()
 	var scene := get_tree().current_scene
 	if scene == _music_scene:
 		return
@@ -663,12 +736,19 @@ func _show_line() -> void:
 	dialogue_text.visible_ratio = 0.0
 	if typing:
 		typing.kill()
-	typing = create_tween()
-	typing.tween_property(dialogue_text, "visible_ratio", 1.0, line.length() * 0.025)
+	typing = null
+	var type_time := line.length() * GameSettings.seconds_per_char()
+	if type_time > 0.0:
+		typing = create_tween()
+		typing.tween_property(dialogue_text, "visible_ratio", 1.0, type_time)
+	else:
+		dialogue_text.visible_ratio = 1.0   # "Instant" text speed
 	voice.stop()
 	if entry.voice != "":
 		voice.stream = load(entry.voice)
 		voice.play()
+	_talk_chars = 0
+	talk.pitch_scale = _talk_pitch(entry.speaker)
 
 
 func _advance_dialogue() -> void:
