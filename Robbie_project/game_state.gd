@@ -12,6 +12,8 @@ const WALTZ_VOLUME := 0.5   # waltz plays at 50% of the normal music volume
 const VOICE_DIR := "res://voices"
 const VOICE_EXTS := ["ogg", "wav", "mp3"]
 const MINIGAME_DIR := "res://minigames"
+## Used when a clue has no minigame of its own: one of these is picked at random each time.
+const DEFAULT_MINIGAMES := ["res://minigames/match3.tscn", "res://minigames/memory.tscn"]
 ## Talking sounds: a short blip while a character's text types out, at a different pitch per character.
 ## Sounds come from res://audio/talk/tick_01, tick_02 ... (.wav/.ogg/.mp3), played in a random order.
 ## If that folder is empty, a built-in blip is used instead.
@@ -300,10 +302,13 @@ func add_clue(item: Dictionary) -> void:
 
 # minigames
 
-# plays the clue minigame (minigames/<clue id>.tscn), no scene = free clue
+# plays the clue minigame (minigames/<clue id>.tscn), otherwise a random default one, otherwise a free clue
 func play_minigame(item: Dictionary, on_success: Callable) -> void:
 	var path: String = item.get("minigame", "%s/%s.tscn" % [MINIGAME_DIR, item.id])
 	if not ResourceLoader.exists(path):
+		var options := DEFAULT_MINIGAMES.filter(func(p): return ResourceLoader.exists(p))
+		path = options.pick_random() if not options.is_empty() else ""
+	if path == "" or not ResourceLoader.exists(path):
 		on_success.call()
 		return
 	var game: Node = load(path).instantiate()
