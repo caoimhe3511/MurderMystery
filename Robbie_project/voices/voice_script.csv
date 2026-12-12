@@ -10,7 +10,7 @@ story_1/leatherworker_greeting.ogg,1,Leatherworker,greeting,"If this is about th
 story_1/leatherworker_op1.ogg,1,Leatherworker,op1,He made my buckles and charged me double! Then he goes around and calls my work sloppy! The whole bar heard his lies! I could not hold myself and I punched that liar. I think the only person that makes me more angry is the landlord.
 story_1/leatherworker_op2.ogg,1,Leatherworker,op2,"I went up to his room, for the apology. I figured that he probably was drunk, and maybe regrets this. We shouted and from this anger I think I lost my awl somewhere?"
 story_1/leatherworker_op3.ogg,1,Leatherworker,op3,"Maybe the butcher. When I left he was around his shop, staring into his windows?"
-story_1/leatherworker_lead.ogg,1,Leatherworker,lead,"Go back to the Blacksmith's room and look again, detective. Properly this time."
+story_1/leatherworker_lead.ogg,1,Leatherworker,lead,"Talk to the Lumberer. He was drinking with the Blacksmith last night, before the fight."
 story_1/leatherworker_farewell.ogg,1,Leatherworker,farewell,Find my awl while you are at it.
 story_1/leatherworker_ending.ogg,1,Leatherworker,ending,"The Leatherworker is dragged away shouting. The next morning, the butcher's shop opens as usual."
 story_1/doctor_greeting.ogg,1,Doctor,greeting,"Good day detective, a very sad morning is it? How can I help?"
@@ -38,7 +38,7 @@ story_2/butcher_greeting.ogg,2,Butcher,greeting,Detective! Shame about the black
 story_2/butcher_op1.ogg,2,Butcher,op1,"He owed me for half a year of meat. Every time he was repeating “next week, next week”. Now I won't get a penny, I should've let him starve."
 story_2/butcher_op2.ogg,2,Butcher,op2,"I dropped the meat off the day before. Yesterday we had a fight in the bar about the money, but he didn't have anything on him, so later I went up to his room, but we argued again and I left penniless. I think I left my boning knife there too."
 story_2/butcher_op3.ogg,2,Butcher,op3,"The Baker. If I was an older brother I would not let that broke man make my sister cry like that. The only person I think I would let go is the landlord, this man has no heart, taking all this money."
-story_2/butcher_lead.ogg,2,Butcher,lead,Go back up to the Blacksmith's. Someone was up there after me.
+story_2/butcher_lead.ogg,2,Butcher,lead,Ask the Landlord about the Blacksmith. He knows everyone's business.
 story_2/butcher_farewell.ogg,2,Butcher,farewell,"If you find my knife, I want it back."
 story_2/butcher_ending.ogg,2,Butcher,ending,The Butcher is dragged away cursing about his money. The next morning the bakery opens as usual.
 story_2/barber_greeting.ogg,2,Barber,greeting,"Good day detective, today has been very slow in the shop."
@@ -66,7 +66,7 @@ story_3/baker_greeting.ogg,3,Baker,greeting,"Detective, I know what you think, b
 story_3/baker_op1.ogg,3,Baker,op1,"He was all over my wife at the bar, I needed to teach him a lesson. So I hit him and he hit me back."
 story_3/baker_op2.ogg,3,Baker,op2,"I later went up to his room to make peace between us, I took a loaf and my bread knife with me. He slammed the door in my face, so I left them by the door."
 story_3/baker_op3.ogg,3,Baker,op3,"Ask the leatherworker about his debt to him. The blacksmith told me. If not for him, that leech landlord would have taken his shop."
-story_3/baker_lead.ogg,3,Baker,lead,Have a look around the Blacksmith's place. He kept track of everyone who owed him.
+story_3/baker_lead.ogg,3,Baker,lead,Ask the Landlord. He walks past the Blacksmith's shop every evening.
 story_3/baker_farewell.ogg,3,Baker,farewell,"If you find my knife, I want it back."
 story_3/baker_ending.ogg,3,Baker,ending,"The Baker is dragged away shouting he only threw a punch. The next morning, the Leatherworker opens his workshop as usual."
 story_3/doctor_greeting.ogg,3,Doctor,greeting,"Good day detective, how can I help?"
@@ -94,7 +94,7 @@ story_4/lumberer_greeting.ogg,4,Lumberer,greeting,"Detective, I know what you th
 story_4/lumberer_op1.ogg,4,Lumberer,op1,"He threw me out over a few coins of a tab, in front of everyone. Then he took my hatchet. “No axes in my bar.” I want it back."
 story_4/lumberer_op2.ogg,4,Lumberer,op2,Sleeping it off in the woodshed out back. Ask anyone who tripped over me.
 story_4/lumberer_op3.ogg,4,Lumberer,op3,"The Innkeeper. They were very close, but I heard from the landlord that the barman wanted to open his own tavern. I didn't think that friendship would last after that."
-story_4/lumberer_lead.ogg,4,Lumberer,lead,Look around the Barman's place. The Landlord says there was a letter.
+story_4/lumberer_lead.ogg,4,Lumberer,lead,Ask the Baker. He drops the bread off at the inn every morning.
 story_4/lumberer_farewell.ogg,4,Lumberer,farewell,"If you find my hatchet, I want it back."
 story_4/lumberer_ending.ogg,4,Lumberer,ending,"The Lumberer is dragged away swearing. Next morning, the Innkeeper empties the tip jar as usual."
 story_4/school_master_greeting.ogg,4,School Master,greeting,"Good day detective, how can I help?"
@@ -122,7 +122,7 @@ story_5/butcher_greeting.ogg,5,Butcher,greeting,"Detective, I know what you thin
 story_5/butcher_op1.ogg,5,Butcher,op1,"I owed him so much money. He became so pushy, every day he kept asking “where is my money!?” but still kept serving me. If he wanted money he should've talked to the landlord, that leech took all of it! That does not make me a killer though."
 story_5/butcher_op2.ogg,5,Butcher,op2,"I went up to his room to argue about it and left my hook on his door, then went home by eleven."
 story_5/butcher_op3.ogg,5,Butcher,op3,The Lumberer. If all this misfortune happened to me in one night I don't think I would be nice.
-story_5/butcher_lead.ogg,5,Butcher,lead,Have a look at the Barman's floor. Somebody tracked something in.
+story_5/butcher_lead.ogg,5,Butcher,lead,Ask the Innkeeper. Something at the bar was different this morning.
 story_5/butcher_farewell.ogg,5,Butcher,farewell,"If you find my hook, I want it back."
 story_5/butcher_ending.ogg,5,Butcher,ending,"The Butcher is dragged away cursing about his tab. Next morning, the firewood is delivered as usual."
 story_5/baker_greeting.ogg,5,Baker,greeting,"Good day detective, how can I help?"
@@ -150,7 +150,7 @@ story_6/innkeeper_greeting.ogg,6,Innkeeper,greeting,Detective. How can I help?
 story_6/innkeeper_op1.ogg,6,Innkeeper,op1,"He knew things. About my cellar. Some wine that perhaps didn't pay its tax. I paid him to stay quiet, a full purse, at eleven. Why would I kill a man I'd just paid?"
 story_6/innkeeper_op2.ogg,6,Innkeeper,op2,"I took him the purse and my candlestick at eleven, locked up at quarter to one, and went to bed."
 story_6/innkeeper_op3.ogg,6,Innkeeper,op3,The blacksmith. He's been jumpy for weeks. Always asking about the tax man. And his tool box is right under the bar stairs.
-story_6/innkeeper_lead.ogg,6,Innkeeper,lead,Look in the Barman's takings drawer. You'll see why the blacksmith is so nervous.
+story_6/innkeeper_lead.ogg,6,Innkeeper,lead,Ask the Barber what he saw at midnight.
 story_6/innkeeper_farewell.ogg,6,Innkeeper,farewell,Please don't mention the cellar to the tax man.
 story_6/innkeeper_ending.ogg,6,Innkeeper,ending,"The Innkeeper is dragged away, and the tax man finds his smuggled wine. Next morning, a fresh pile of fake coins turns up in the takings..."
 story_6/school_master_greeting.ogg,6,School Master,greeting,Hello Detective. I can't stand. My ankle.
@@ -178,7 +178,7 @@ story_7/barber_greeting.ogg,7,Barber,greeting,Detective. How can I help?
 story_7/barber_op1.ogg,7,Barber,op1,"He taught me how to do some simple work, letting blood or physical exams. I was taking some of his patients when I thought he was busy. He reported me to the council. Without my licence I could lose my shop to that bloodsucker landlord. But I still shaved him."
 story_7/barber_op2.ogg,7,Barber,op2,"I shaved him at his house in the afternoon and forgot my razor. Then I went for a drink. I came back this morning for the razor, and he was dead."
 story_7/barber_op3.ogg,7,Barber,op3,"I was sitting right there for the toast. After they drank, the School Master didn't finish his story. He just left, fast. And look at that baby's eyes, Detective. Then look at the Doctor's."
-story_7/barber_lead.ogg,7,Barber,lead,Go through the Doctor's papers. He was writing all afternoon.
+story_7/barber_lead.ogg,7,Barber,lead,Ask the Lumberer how the School Master took that joke.
 story_7/barber_farewell.ogg,7,Barber,farewell,"Good luck, and I want my razor back."
 story_7/barber_ending.ogg,7,Barber,ending,"The Barber is dragged away, cursing. Next morning, the School Master opens the school as usual..."
 story_7/innkeeper_greeting.ogg,7,Innkeeper,greeting,Hello Detective. I don't have much time so please hurry.
@@ -206,7 +206,7 @@ story_8/barman_greeting.ogg,8,Barman,greeting,Detective. How can I help?
 story_8/barman_op1.ogg,8,Barman,op1,He told the Innkeeper I'm a drunk who shouldn't be serving. I'm about to lose my job because of him. How will I pay that bloodsucking landlord?
 story_8/barman_op2.ogg,8,Barman,op2,I went at ten to have it out with him. I smashed a bottle on his door. I'm not proud of it. Then I went back to the bar until closing. Ask anyone.
 story_8/barman_op3.ogg,8,Barman,op3,Ask the Barber about his tonic. Half the village got sick from it. The Doctor was furious.
-story_8/barman_lead.ogg,8,Barman,lead,The Doctor was writing to the council about the Barber. See if that letter is still in his office.
+story_8/barman_lead.ogg,8,Barman,lead,Ask the Baker about the Barber's tonic.
 story_8/barman_farewell.ogg,8,Barman,farewell,Good luck Detective.
 story_8/barman_ending.ogg,8,Barman,ending,"The Barman is dragged away, cursing. The next morning, the Barber's shop opens as usual..."
 story_8/leatherworker_greeting.ogg,8,Leatherworker,greeting,Hello Detective. I don't have much time so please hurry.
@@ -234,7 +234,7 @@ story_9/lumberer_greeting.ogg,9,Lumberer,greeting,Detective. How can I help?
 story_9/lumberer_op1.ogg,9,Lumberer,op1,Cut off two of my fingers after an axe slipped. Said there was no saving them. Another doctor told me later there was. I've hated him ever since.
 story_9/lumberer_op2.ogg,9,Lumberer,op2,I fixed his bed leg in the afternoon and left my saw there. Then drinking in the bar until close.
 story_9/lumberer_op3.ogg,9,Lumberer,op3,Ask the Barman why there was nobody behind the bar for half an hour around eleven. I waited ages for a drink.
-story_9/lumberer_lead.ogg,9,Lumberer,lead,"Take a proper look at the Doctor, detective. At his head."
+story_9/lumberer_lead.ogg,9,Lumberer,lead,Ask the Innkeeper about the bar around eleven.
 story_9/lumberer_farewell.ogg,9,Lumberer,farewell,Find whoever did it. Good luck.
 story_9/lumberer_ending.ogg,9,Lumberer,ending,"The Lumberer is dragged away, waving his hand at the crowd. Next morning, the Barman opens the bar as usual..."
 story_9/blacksmith_greeting.ogg,9,Blacksmith,greeting,Hello Detective. I don't have much time so please hurry.

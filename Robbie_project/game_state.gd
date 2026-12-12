@@ -6,9 +6,9 @@ extends Node
 ## Pacing of a case:  clue, clue  ->  interrogate  ->  clue, clue  ->  accuse
 ##   1. Find the 2 decoy items somewhere in the village. Suspects won't talk until you have both.
 ##   2. Question the suspects. Asking "Who do you think did it?" also gets you their lead:
-##      one innocent points to the main clue in the victim's house, the other to the murder weapon,
+##      one innocent points to a witness (their statement is the clue), the other to the murder weapon,
 ##      and the killer gives a false lead.
-##   3. Each lead makes its clue appear. Find both.
+##   3. Follow both leads: hear the witness's statement and find the weapon.
 ##   4. With all 4 clues you can accuse: pick the suspect, the weapon and the motive.
 ##      (Motives go in the journal when you ask a suspect about their business with the victim.)
 
@@ -42,7 +42,7 @@ var _intro_pending := false
 # Inventory: clue item dictionaries (see stories.gd), in the order found.
 var inventory: Array = []
 var inventory_open := false
-var unlocked := {}        # "main" / "weapon" -> true once a suspect has given that lead
+var unlocked := {}        # "main" (witness) / "weapon" -> true once a suspect has given that lead
 var leads: Array = []     # [{"from": suspect, "text": String, "building": String}]
 var in_minigame := false
 var minigame_layer: CanvasLayer
@@ -171,15 +171,13 @@ func suspect_names() -> Array:
 
 
 ## Every clue in a building, unlocked or not: [{"item": Dictionary, "searchable": bool, "available": bool}]
-## Decoys are always there. The main clue and the weapon only appear once a suspect has pointed you to them.
+## Decoys are always there. The weapon only appears once a suspect has pointed you to it.
 func clues_for(building_name: String) -> Array:
 	var out := []
 	if story.is_empty():
 		return out
 	if story.weapon.building == building_name:
 		out.append({"item": story.weapon, "searchable": true, "available": unlocked.has("weapon")})
-	if story.main.building == building_name:
-		out.append({"item": story.main, "searchable": true, "available": unlocked.has("main")})
 	for d in story.decoys:
 		if d.building == building_name:
 			out.append({"item": d, "searchable": false, "available": true})
@@ -188,7 +186,14 @@ func clues_for(building_name: String) -> Array:
 
 ## The 4 physical clues of this story: 2 decoys, the main clue, the weapon.
 func story_clues() -> Array:
-	return story.decoys + [story.main, story.weapon]
+	return story.decoys + [statement_item(), story.weapon]
+
+
+## The witness statement clue: the witness's line from stories.gd, kept in the journal's Clues tab.
+func statement_item() -> Dictionary:
+	var witness: String = story.main.witness
+	return {"id": story.main.id, "name": story.main.name, "type": "clue",
+		"desc": "%s: “%s”" % [witness, story.others[witness]]}
 
 
 func clues_found() -> int:
@@ -351,7 +356,9 @@ func _line(character: String, key: String, text: String) -> Dictionary:
 
 ## Called by an NPC when you press E next to them.
 func talk_to(character: String, fallback_lines: PackedStringArray) -> void:
-	if story.suspects.has(character):
+	if character == story.main.witness:
+		_talk_to_witness(character)
+	elif story.suspects.has(character):
 		var s: Dictionary = story.suspects[character]
 		if not can_interrogate():
 			say(character, [_line(character, "greeting", s.greeting),
@@ -362,6 +369,23 @@ func talk_to(character: String, fallback_lines: PackedStringArray) -> void:
 		say(character, [_line(character, "line", story.others[character])])
 	else:
 		start_dialogue(character, fallback_lines)
+
+
+## The witness only gives their statement once a suspect's lead has sent you to them.
+func _talk_to_witness(character: String) -> void:
+	if not unlocked.has("main"):
+		say(character, [{"text": "Not now, detective. Maybe later."}])
+		return
+	say(character, [_line(character, "line", story.others[character])], _got_statement)
+
+
+func _got_statement() -> void:
+	var item := statement_item()
+	if has_clue(item.id):
+		end_dialogue()
+		return
+	add_clue(item)
+	say("Clue found", [{"text": "Added to your journal: %s." % item.name}])
 
 
 func _suspect_menu(character: String) -> void:
@@ -403,7 +427,7 @@ func _got_lead(character: String) -> void:
 		var where := ""
 		if target != "":
 			unlocked[target] = true
-			where = story[target].building
+			where = story.weapon.building if target == "weapon" else story.main.witness
 		leads.append({"from": character, "text": s.lead, "building": where})
 		show_banner("New lead")
 		update_hud()

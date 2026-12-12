@@ -113,9 +113,7 @@ func _ready() -> void:
 
 ## Places this building's clues (from the current story).
 ## Clues go on hand-placed Marker2D nodes in the room:
-##   WeaponSpot - the killer's clue: the murder weapon, or the main clue in the victim's house.
-##                If both are in the same room, the weapon gets WeaponSpot and the main clue
-##                goes on free floor (or on a MainSpot marker, if the room has one).
+##   WeaponSpot - the murder weapon's hiding spot
 ##   Decoy1, Decoy2 - the decoy items, in the order they're listed in stories.gd
 ## A clue with no marker in this room is put on free floor the player can walk to.
 ## Locked clues (main clue / weapon before their lead) appear later via refresh_clues().
@@ -132,9 +130,7 @@ func _spawn_clues(spawn_pos: Vector2) -> void:
 	for c in clues:
 		var marker_name := "Decoy%d" % (decoy_count + 1)
 		if c.searchable:
-			var is_weapon: bool = c.item.id == Game.story.weapon.id
-			var weapon_here: bool = Game.story.weapon.building == building_name
-			marker_name = "WeaponSpot" if is_weapon or not weapon_here else "MainSpot"
+			marker_name = "WeaponSpot"
 		else:
 			decoy_count += 1
 		var marker := get_node_or_null(marker_name) as Node2D

@@ -5,7 +5,8 @@ extends RefCounted
 ##   victim / killer       - character names (must match the NPC "character" names in the interiors)
 ##   intro                 - shown as the case file when the game starts
 ##   decoys                - the 2 innocent suspects' items, lying around other buildings. Found first.
-##   main                  - the main clue, hidden in a "spot" in the victim's house. Appears after a lead.
+##   main                  - the witness statement: the "others" line of the villager named in "witness".
+##                           It only counts as a clue (and they only talk) after a suspect's lead sends you there.
 ##   weapon                - the real murder weapon, hidden in a "spot" in "building". Appears after a lead.
 ##   suspects              - the 3 suspects (killer first). greeting / op1 / op2 / op3 / farewell are their
 ##                           voice lines, "ending" is what happens if you accuse them.
@@ -39,8 +40,7 @@ const STORIES := [
 			{"id": "scalpel", "name": "Doctor's Scalpel", "building": "School house",
 				"desc": "The Doctor's scalpel, with a little dried blood on it. He came here from the Blacksmith's to deliver the School Master's baby."},
 		],
-		"main": {"id": "chop_mark", "name": "Chop Mark", "building": "Blacksmith", "spot": "Bedframe", "type": "clue",
-			"desc": "A deep chop in the bedframe, left by a heavy, wide blade."},
+		"main": {"id": "statement", "name": "Lumberer's statement", "witness": "Lumberer", "type": "clue"},
 		"suspects": {
 			"Butcher": {
 				"greeting": "Hail Detective, please make this conversation quick. Meat doesn't cut itself!",
@@ -57,7 +57,7 @@ const STORIES := [
 				"op1": "He made my buckles and charged me double! Then he goes around and calls my work sloppy! The whole bar heard his lies! I could not hold myself and I punched that liar. I think the only person that makes me more angry is the landlord.",
 				"op2": "I went up to his room, for the apology. I figured that he probably was drunk, and maybe regrets this. We shouted and from this anger I think I lost my awl somewhere?",
 				"op3": "Maybe the butcher. When I left he was around his shop, staring into his windows?",
-				"lead": "Go back to the Blacksmith's room and look again, detective. Properly this time.",
+				"lead": "Talk to the Lumberer. He was drinking with the Blacksmith last night, before the fight.",
 				"lead_to": "main",
 				"farewell": "Find my awl while you are at it.",
 				"ending": "The Leatherworker is dragged away shouting. The next morning, the butcher's shop opens as usual.",
@@ -97,8 +97,7 @@ const STORIES := [
 			{"id": "shears", "name": "Barber's Shears", "building": "Landlord",
 				"desc": "The Barber's shears, with a little blood on them. He spent the evening with the Landlord."},
 		],
-		"main": {"id": "flour", "name": "Flour Marks", "building": "Blacksmith", "spot": "Body", "type": "clue",
-			"desc": "A dusting of flour on the Blacksmith's collar, and a round, heavy bruise on his head."},
+		"main": {"id": "statement", "name": "Landlord's statement", "witness": "Landlord", "type": "clue"},
 		"suspects": {
 			"Baker": {
 				"greeting": "Hail Detective, I've been up since three, so be quick.",
@@ -115,7 +114,7 @@ const STORIES := [
 				"op1": "He owed me for half a year of meat. Every time he was repeating “next week, next week”. Now I won't get a penny, I should've let him starve.",
 				"op2": "I dropped the meat off the day before. Yesterday we had a fight in the bar about the money, but he didn't have anything on him, so later I went up to his room, but we argued again and I left penniless. I think I left my boning knife there too.",
 				"op3": "The Baker. If I was an older brother I would not let that broke man make my sister cry like that. The only person I think I would let go is the landlord, this man has no heart, taking all this money.",
-				"lead": "Go back up to the Blacksmith's. Someone was up there after me.",
+				"lead": "Ask the Landlord about the Blacksmith. He knows everyone's business.",
 				"lead_to": "main",
 				"farewell": "If you find my knife, I want it back.",
 				"ending": "The Butcher is dragged away cursing about his money. The next morning the bakery opens as usual.",
@@ -155,8 +154,7 @@ const STORIES := [
 			{"id": "syringe", "name": "Doctor's Syringe", "building": "School house",
 				"desc": "The Doctor's huge syringe. He left it in a hurry when the School Master's wife went into labour."},
 		],
-		"main": {"id": "missing_keys", "name": "Missing Keys", "building": "Blacksmith", "spot": "Key hook", "type": "clue",
-			"desc": "The Blacksmith's shop keys are gone from their hook. His ledger lies open: the Leatherworker owes him a fortune."},
+		"main": {"id": "statement", "name": "Landlord's statement", "witness": "Landlord", "type": "clue"},
 		"suspects": {
 			"Leatherworker": {
 				"greeting": "Hail Detective, I suppose you want to talk to me about the blacksmith.",
@@ -173,7 +171,7 @@ const STORIES := [
 				"op1": "He was all over my wife at the bar, I needed to teach him a lesson. So I hit him and he hit me back.",
 				"op2": "I later went up to his room to make peace between us, I took a loaf and my bread knife with me. He slammed the door in my face, so I left them by the door.",
 				"op3": "Ask the leatherworker about his debt to him. The blacksmith told me. If not for him, that leech landlord would have taken his shop.",
-				"lead": "Have a look around the Blacksmith's place. He kept track of everyone who owed him.",
+				"lead": "Ask the Landlord. He walks past the Blacksmith's shop every evening.",
 				"lead_to": "main",
 				"farewell": "If you find my knife, I want it back.",
 				"ending": "The Baker is dragged away shouting he only threw a punch. The next morning, the Leatherworker opens his workshop as usual.",
@@ -213,8 +211,7 @@ const STORIES := [
 			{"id": "award", "name": "Best School Master Award", "building": "School house",
 				"desc": "The School Master's award, the one the Barman mocked in front of the whole bar."},
 		],
-		"main": {"id": "letter", "name": "Letter to the Landlord", "building": "The Inn", "spot": "Writing desk", "type": "clue",
-			"desc": "The Barman's letter asking the Landlord to rent the empty building across the road for “my own tavern”."},
+		"main": {"id": "statement", "name": "Baker's statement", "witness": "Baker", "type": "clue"},
 		"suspects": {
 			"Innkeeper": {
 				"greeting": "Detective, thank goodness, robbers in the town!",
@@ -231,7 +228,7 @@ const STORIES := [
 				"op1": "He threw me out over a few coins of a tab, in front of everyone. Then he took my hatchet. “No axes in my bar.” I want it back.",
 				"op2": "Sleeping it off in the woodshed out back. Ask anyone who tripped over me.",
 				"op3": "The Innkeeper. They were very close, but I heard from the landlord that the barman wanted to open his own tavern. I didn't think that friendship would last after that.",
-				"lead": "Look around the Barman's place. The Landlord says there was a letter.",
+				"lead": "Ask the Baker. He drops the bread off at the inn every morning.",
 				"lead_to": "main",
 				"farewell": "If you find my hatchet, I want it back.",
 				"ending": "The Lumberer is dragged away swearing. Next morning, the Innkeeper empties the tip jar as usual.",
@@ -271,8 +268,7 @@ const STORIES := [
 			{"id": "baking_pan", "name": "Baker's Baking Pan", "building": "Baker",
 				"desc": "The pan the Baker took a pie up to the Barman in."},
 		],
-		"main": {"id": "wood_chips", "name": "Wood Chips", "building": "The Inn", "spot": "Floorboards", "type": "clue",
-			"desc": "Fresh wood chips trodden into the floor by the body."},
+		"main": {"id": "statement", "name": "Innkeeper's statement", "witness": "Innkeeper", "type": "clue"},
 		"suspects": {
 			"Lumberer": {
 				"greeting": "Ehh! What now? Didn't I lose enough this week, now you.",
@@ -289,7 +285,7 @@ const STORIES := [
 				"op1": "I owed him so much money. He became so pushy, every day he kept asking “where is my money!?” but still kept serving me. If he wanted money he should've talked to the landlord, that leech took all of it! That does not make me a killer though.",
 				"op2": "I went up to his room to argue about it and left my hook on his door, then went home by eleven.",
 				"op3": "The Lumberer. If all this misfortune happened to me in one night I don't think I would be nice.",
-				"lead": "Have a look at the Barman's floor. Somebody tracked something in.",
+				"lead": "Ask the Innkeeper. Something at the bar was different this morning.",
 				"lead_to": "main",
 				"farewell": "If you find my hook, I want it back.",
 				"ending": "The Butcher is dragged away cursing about his tab. Next morning, the firewood is delivered as usual.",
@@ -329,8 +325,7 @@ const STORIES := [
 			{"id": "attendance_book", "name": "Attendance Book", "building": "Doctor",
 				"desc": "The School Master's huge attendance book, with a bit of blood on the cover. The Doctor strapped his ankle last night."},
 		],
-		"main": {"id": "fake_coins", "name": "Fake Coins", "building": "The Inn", "spot": "Takings drawer", "type": "clue",
-			"desc": "Coins from the takings that bend between your teeth. Fake. The Barman had kept them aside."},
+		"main": {"id": "statement", "name": "Barber's statement", "witness": "Barber", "type": "clue"},
 		"suspects": {
 			"Blacksmith": {
 				"greeting": "Detective. A terrible loss.",
@@ -347,7 +342,7 @@ const STORIES := [
 				"op1": "He knew things. About my cellar. Some wine that perhaps didn't pay its tax. I paid him to stay quiet, a full purse, at eleven. Why would I kill a man I'd just paid?",
 				"op2": "I took him the purse and my candlestick at eleven, locked up at quarter to one, and went to bed.",
 				"op3": "The blacksmith. He's been jumpy for weeks. Always asking about the tax man. And his tool box is right under the bar stairs.",
-				"lead": "Look in the Barman's takings drawer. You'll see why the blacksmith is so nervous.",
+				"lead": "Ask the Barber what he saw at midnight.",
 				"lead_to": "main",
 				"farewell": "Please don't mention the cellar to the tax man.",
 				"ending": "The Innkeeper is dragged away, and the tax man finds his smuggled wine. Next morning, a fresh pile of fake coins turns up in the takings...",
@@ -387,8 +382,7 @@ const STORIES := [
 			{"id": "fire_poker", "name": "Innkeeper's Fire Poker", "building": "Landlord",
 				"desc": "The Innkeeper's fire poker. He lit the Doctor's fire the night before he died."},
 		],
-		"main": {"id": "letters", "name": "Doctor's Letters", "building": "Doctor", "spot": "Writing desk", "type": "clue",
-			"desc": "Letters from the Doctor to the School Master's wife: “Kiss our son for me.”"},
+		"main": {"id": "statement", "name": "Lumberer's statement", "witness": "Lumberer", "type": "clue"},
 		"suspects": {
 			"School Master": {
 				"greeting": "Detective. A terrible loss. He delivered my son, you know.",
@@ -405,7 +399,7 @@ const STORIES := [
 				"op1": "He taught me how to do some simple work, letting blood or physical exams. I was taking some of his patients when I thought he was busy. He reported me to the council. Without my licence I could lose my shop to that bloodsucker landlord. But I still shaved him.",
 				"op2": "I shaved him at his house in the afternoon and forgot my razor. Then I went for a drink. I came back this morning for the razor, and he was dead.",
 				"op3": "I was sitting right there for the toast. After they drank, the School Master didn't finish his story. He just left, fast. And look at that baby's eyes, Detective. Then look at the Doctor's.",
-				"lead": "Go through the Doctor's papers. He was writing all afternoon.",
+				"lead": "Ask the Lumberer how the School Master took that joke.",
 				"lead_to": "main",
 				"farewell": "Good luck, and I want my razor back.",
 				"ending": "The Barber is dragged away, cursing. Next morning, the School Master opens the school as usual...",
@@ -445,8 +439,7 @@ const STORIES := [
 			{"id": "leather_strap", "name": "Leather Strap", "building": "Landlord",
 				"desc": "A spare strap for the Doctor's surgery table. The Doctor wouldn't pay for them."},
 		],
-		"main": {"id": "burnt_letter", "name": "Burnt Letter", "building": "Doctor", "spot": "Stove", "type": "clue",
-			"desc": "Ashes of a letter in the stove. You can still read “...to the council...” and “...tonic...”."},
+		"main": {"id": "statement", "name": "Baker's statement", "witness": "Baker", "type": "clue"},
 		"suspects": {
 			"Barber": {
 				"greeting": "Forgive the bandage, Detective. A slip of my own razor.",
@@ -463,7 +456,7 @@ const STORIES := [
 				"op1": "He told the Innkeeper I'm a drunk who shouldn't be serving. I'm about to lose my job because of him. How will I pay that bloodsucking landlord?",
 				"op2": "I went at ten to have it out with him. I smashed a bottle on his door. I'm not proud of it. Then I went back to the bar until closing. Ask anyone.",
 				"op3": "Ask the Barber about his tonic. Half the village got sick from it. The Doctor was furious.",
-				"lead": "The Doctor was writing to the council about the Barber. See if that letter is still in his office.",
+				"lead": "Ask the Baker about the Barber's tonic.",
 				"lead_to": "main",
 				"farewell": "Good luck Detective.",
 				"ending": "The Barman is dragged away, cursing. The next morning, the Barber's shop opens as usual...",
@@ -503,8 +496,7 @@ const STORIES := [
 			{"id": "tongs", "name": "Blacksmith's Tongs", "building": "Baker",
 				"desc": "The Blacksmith's tongs. The Baker says his forge rang all night."},
 		],
-		"main": {"id": "green_glass", "name": "Green Glass", "building": "Doctor", "spot": "Bed", "type": "clue",
-			"desc": "Shards of green bottle glass in the Doctor's hair and on his pillow."},
+		"main": {"id": "statement", "name": "Innkeeper's statement", "witness": "Innkeeper", "type": "clue"},
 		"suspects": {
 			"Barman": {
 				"greeting": "Detective. Can I get you something? On the house.",
@@ -521,7 +513,7 @@ const STORIES := [
 				"op1": "Cut off two of my fingers after an axe slipped. Said there was no saving them. Another doctor told me later there was. I've hated him ever since.",
 				"op2": "I fixed his bed leg in the afternoon and left my saw there. Then drinking in the bar until close.",
 				"op3": "Ask the Barman why there was nobody behind the bar for half an hour around eleven. I waited ages for a drink.",
-				"lead": "Take a proper look at the Doctor, detective. At his head.",
+				"lead": "Ask the Innkeeper about the bar around eleven.",
 				"lead_to": "main",
 				"farewell": "Find whoever did it. Good luck.",
 				"ending": "The Lumberer is dragged away, waving his hand at the crowd. Next morning, the Barman opens the bar as usual...",
