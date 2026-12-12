@@ -1,46 +1,66 @@
 extends Node
-
+const Stories := preload("res://stories.gd")
 const SAVE_PATH := "user://savegame.json"
 
-var data := {}
 
-func _ready() -> void:
-	reset_data()
-	
+func has_save() -> bool:
+	return FileAccess.file_exists(SAVE_PATH)
 
-func reset_data() -> void:
-	data = {
-		"player_name": "Detective",
-		"story": 1,
-		"stage": 1,
-		"clues": [],
-		"weapons": [],
-		"motives": []
-	}
-
-func new_game() -> void:
-	reset_data()
-	delete_save()
 
 func save_game() -> void:
-	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
-	file.store_string(JSON.stringify(data))
-	file.close()
-	print("Game saved")
+	if Game.story.is_empty():
+		return
+	var clue_ids := []
+	for it in Game.inventory:
+		clue_ids.append(it.id)
+	var data := {
+		"story_id": Game.story.id,
+		"clues": clue_ids,
+		"building": Game.building,
+		"in_village": Game.location == "Village",
+		"door": Game.door_index,
+	}
+	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	f.store_string(JSON.stringify(data))
+
 
 func load_game() -> bool:
 	if not has_save():
 		return false
-	var file := FileAccess.open(SAVE_PATH, FileAccess.READ)
-	var result = JSON.parse_string(file.get_as_text())
-	file.close()
-	if result is Dictionary:
-		data = result
-		return true
-	return false
+	var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	var data: Variant = JSON.parse_string(f.get_as_text())
+	if typeof(data) != TYPE_DICTIONARY:
+		return false
 
-func has_save() -> bool:
-	return FileAccess.file_exists(SAVE_PATH)
+	var id := clampi(int(data.get("story_id", 1)), 1, Stories.STORIES.size())
+	Game.story = Stories.STORIES[id - 1]
+	Game.victim = Game.story.victim
+
+	Game.inventory.clear()
+	var all_items: Array = [Game.story.weapon] + Game.story.decoys
+	for clue_id in data.get("clues", []):
+		for it in all_items:
+			if it.id == clue_id:
+				Game.inventory.append(it)
+
+	Game.game_over = false
+	Game.inventory_open = false
+	Game.end_panel.visible = false
+	Game.inventory_panel.visible = false
+	Game.update_hud()
+
+	if data.get("in_village", false):
+		Game.building = str(data.get("building", ""))
+		Game.door_index = int(data.get("door", 0))
+		Game.just_exited = true
+		Game._change_scene(Game.VILLAGE_SCENE, "Village")
+	else:
+		var b := str(data.get("building", ""))
+		if b == "":
+			b = Game.VICTIMS[Game.victim]
+		Game.enter_building(b, 0)
+	return true
+
 
 func delete_save() -> void:
 	if has_save():

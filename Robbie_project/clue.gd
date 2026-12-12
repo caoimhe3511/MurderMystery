@@ -7,11 +7,12 @@ extends Node2D
 const LightUtil := preload("res://light_util.gd")
 const RANGE := 60.0
 
-var item: Dictionary = {}   # set before adding to the tree
-var searchable := false         # true = searchable spot holding the real weapon
-
+var item: Dictionary = {}   
+var searchable := false        
+var tex: Texture2D = null       
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	var area := Area2D.new()
 	var shape := CircleShape2D.new()
 	shape.radius = RANGE
@@ -75,11 +76,25 @@ func interact(_player_pos: Vector2) -> void:
 
 func _draw() -> void:
 	var font := ThemeDB.fallback_font
+	if tex == null:
+		var path := ""
+		if searchable:
+			path = "res://weapons/spots/%s.png" % item.spot.to_lower().replace(" ", "_")
+		else:
+			path = "res://weapons/%s.png" % item.id
+		if ResourceLoader.exists(path):
+			tex = load(path)
+
 	if searchable:
-		var c := Color("5a4632") if not is_searched() else Color("3a2e22")
-		draw_rect(Rect2(-18, -14, 36, 28), c)
-		draw_rect(Rect2(-18, -14, 36, 28), Color("2a1f16"), false, 2.0)
-		draw_string(font, Vector2(-80, -22), item.spot, HORIZONTAL_ALIGNMENT_CENTER, 160, 12, Color("c8b89c"))
+		var tint := Color.WHITE if not is_searched() else Color(0.5, 0.5, 0.5)
+		if tex:
+			var s := tex.get_size() * 3.0
+			draw_texture_rect(tex, Rect2(-s / 2.0, s), false, tint)
+			draw_string(font, Vector2(-80, -s.y / 2.0 - 6), item.spot, HORIZONTAL_ALIGNMENT_CENTER, 160, 12, Color("c8b89c"))
+		else:
+			draw_rect(Rect2(-18, -14, 36, 28), Color("5a4632"))
 	else:
-		draw_circle(Vector2.ZERO, 8.0, Color("c8a050"))
-		draw_circle(Vector2.ZERO, 4.0, Color("fff0c0"))
+		if tex:
+			draw_texture_rect(tex, Rect2(-24, -24, 48, 48), false)
+		else:
+			draw_circle(Vector2.ZERO, 8.0, Color("c8a050"))

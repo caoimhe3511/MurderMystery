@@ -61,16 +61,15 @@ func flicker() -> void:
 	var t := create_tween()
 	t.tween_property($Vignette, "modulate:a", randf_range(0.8, 1.0), randf_range(0.08, 0.3))
 	t.finished.connect(flicker)
-
 func _on_new_game_pressed() -> void:
-	SaveManager.new_game()
+	SaveManager.delete_save()
 	_set_game_hud(true)
-	get_tree().change_scene_to_file("res://main.tscn")
-	
+	Game.new_game()
+
 func _on_continue_pressed() -> void:
-	if SaveManager.load_game():
-		
-		get_tree().change_scene_to_file("res://main.tscn")
+	_set_game_hud(true)
+	if not SaveManager.load_game():
+		_set_game_hud(false)
 
 func _on_quit_pressed() -> void:
 	get_tree().quit()
@@ -78,10 +77,9 @@ func _on_quit_pressed() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if OS.is_debug_build() and event is InputEventKey and event.pressed and event.keycode == KEY_F9:
 		SaveManager.delete_save()
-		SaveManager.reset_data()
 		$CenterContainer/VBoxContainer/ContinueButton.disabled = true
 		print("Save deleted")
-	
+
 func _set_game_hud(on: bool) -> void:
 	for child in Game.get_children():
 		if child is CanvasLayer:

@@ -475,7 +475,19 @@ func _refresh_inventory() -> void:
 	if inventory.is_empty():
 		inventory_list.add_child(_label("No clues yet. Search the crime scene and the village.", 18, TEXT_COL))
 	for it in inventory:
-		inventory_list.add_child(_label(it.name, 21, GOLD))
+		var row := HBoxContainer.new()
+		var icon_path := "res://weapons/%s.png" % it.id
+		if ResourceLoader.exists(icon_path):
+			var icon := TextureRect.new()
+			icon.texture = load(icon_path)
+			icon.custom_minimum_size = Vector2(48, 48)
+			icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			row.add_child(icon)
+		var name_label := _label(it.name, 21, GOLD)
+		name_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(name_label)
+		inventory_list.add_child(row)
 		var desc := _label(it.desc, 17, TEXT_COL)
 		desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		inventory_list.add_child(desc)

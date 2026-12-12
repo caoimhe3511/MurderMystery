@@ -223,4 +223,13 @@ shape = SubResource("RectangleShape2D_3ttyf")
 position = Vector2(43.726723, 9.438705)
 shape = SubResource("RectangleShape2D_knv6c")
 
+[node name="WeaponSpot" type="Marker2D" parent="." unique_id=1139421149]
+position = Vector2(507, 574)
+
+[node name="Decoy1" type="Marker2D" parent="." unique_id=466067954]
+position = Vector2(446, 276)
+
+[node name="Decoy2" type="Marker2D" parent="." unique_id=1914800946]
+position = Vector2(412, 455)
+
 [editable path="Furniture"]

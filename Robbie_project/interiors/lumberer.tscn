@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://iwte2fbojg8j"]
 
 [ext_resource type="Script" uid="uid://c5gdf5xuwdvqi" path="res://interior.gd" id="1_interior"]
-[ext_resource type="PackedScene" path="res://npc.tscn" id="2_npc"]
+[ext_resource type="PackedScene" uid="uid://c66abvlc7xtbb" path="res://npc.tscn" id="2_npc"]
 [ext_resource type="Texture2D" uid="uid://whl0u0u56a8h" path="res://interiors/lumber_tiles.png" id="3_bhkj0"]
 [ext_resource type="PackedScene" uid="uid://qgbhqca4jph2" path="res://interiors/furniture.tscn" id="4_oribg"]
 [ext_resource type="Texture2D" uid="uid://bh4xtuow44jxp" path="res://Medieval Free Pack ( Dev Essentials ).png" id="5_7f0du"]
@@ -32,7 +32,7 @@ script = ExtResource("1_interior")
 building_name = "Lumberer"
 
 [node name="Lumberer" parent="." unique_id=1680556927 instance=ExtResource("2_npc")]
-position = Vector2(336, 168)
+position = Vector2(336, 192)
 character = "Lumberer"
 color = Color(0.29, 0.416, 0.227, 1)
 lines = PackedStringArray("Felled six trees today. Keeps the mind off things.", "The blacksmith started it. Everyone saw.", "I left the bar early. Went home to sleep it off.")
@@ -141,6 +141,10 @@ scale = Vector2(3, 3)
 position = Vector2(124.959335, -22.13042)
 scale = Vector2(0.85527515, 0.5907992)
 region_rect = Rect2(321.26108, 97.29181, 45.668335, 30.97049)
+
+[node name="CollisionShape2D" parent="Table2" index="1" unique_id=1922214076]
+position = Vector2(44.29268, 63.494576)
+shape = SubResource("RectangleShape2D_0w6cb")
 
 [node name="Sprite2D2" type="Sprite2D" parent="Table2" unique_id=674179507]
 position = Vector2(-34.373985, 7.2029114)
@@ -251,10 +255,6 @@ scale = Vector2(0.46291968, 0.37801993)
 texture = ExtResource("3_bhkj0")
 region_enabled = true
 region_rect = Rect2(1.4259415, 39.61123, 123.88192, 23.096626)
-
-[node name="CollisionShape2D" parent="Table2" index="16" unique_id=1922214076]
-position = Vector2(44.29268, 63.494576)
-shape = SubResource("RectangleShape2D_0w6cb")
 
 [node name="CollisionShape2D3" type="CollisionShape2D" parent="Table2" unique_id=1089140203]
 position = Vector2(52.98018, 147.53625)

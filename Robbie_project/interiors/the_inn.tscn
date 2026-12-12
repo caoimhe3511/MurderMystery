@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://b1xkxsuy35vnp"]
 
 [ext_resource type="Script" uid="uid://c5gdf5xuwdvqi" path="res://interior.gd" id="1_interior"]
-[ext_resource type="PackedScene" path="res://npc.tscn" id="2_npc"]
+[ext_resource type="PackedScene" uid="uid://c66abvlc7xtbb" path="res://npc.tscn" id="2_npc"]
 [ext_resource type="PackedScene" uid="uid://qgbhqca4jph2" path="res://interiors/furniture.tscn" id="3_tg8t5"]
 [ext_resource type="Texture2D" uid="uid://bh4xtuow44jxp" path="res://Medieval Free Pack ( Dev Essentials ).png" id="4_us7pc"]
 
@@ -12,7 +12,7 @@ size = Vector2(294, 89.5)
 size = Vector2(91, 135.41666)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_mkswd"]
-size = Vector2(56.33334, 40.04167)
+size = Vector2(56.33334, 30.999996)
 
 [node name="TheInn" type="Node2D" unique_id=1364879811]
 script = ExtResource("1_interior")
@@ -39,6 +39,10 @@ scale = Vector2(3, 3)
 position = Vector2(61.666664, 17.333334)
 scale = Vector2(1.0614034, 1.8269231)
 region_rect = Rect2(574.2742, 29.724308, 19.42212, 52.869656)
+
+[node name="CollisionShape2D" parent="Furniture" index="1" unique_id=1922214076]
+position = Vector2(118.666664, 14.583332)
+shape = SubResource("RectangleShape2D_owikg")
 
 [node name="Sprite2D3" type="Sprite2D" parent="Furniture" unique_id=899002202]
 position = Vector2(18.666672, 148.3333)
@@ -102,13 +106,6 @@ region_rect = Rect2(352.75647, 31.151459, 30.97049, 33.595108)
 
 [node name="Sprite2D30" type="Sprite2D" parent="Furniture" unique_id=53208969]
 position = Vector2(116.99999, 163.66669)
-scale = Vector2(1.0844036, 0.8459713)
-texture = ExtResource("4_us7pc")
-region_enabled = true
-region_rect = Rect2(396.4648, 181.55615, 52.969543, 42.471085)
-
-[node name="Sprite2D31" type="Sprite2D" parent="Furniture" unique_id=1474767214]
-position = Vector2(116, 231.33331)
 scale = Vector2(1.0844036, 0.8459713)
 texture = ExtResource("4_us7pc")
 region_enabled = true
@@ -218,9 +215,9 @@ region_enabled = true
 region_rect = Rect2(716.49036, 85.7435, 71.91455, 71.38959)
 
 [node name="Sprite2D25" type="Sprite2D" parent="Furniture" unique_id=2116137255]
-position = Vector2(191.19064, 253.58984)
+position = Vector2(191.19064, 248.56161)
 rotation = 1.5707964
-scale = Vector2(0.5724699, 0.69173324)
+scale = Vector2(0.43082976, 0.69173324)
 texture = ExtResource("4_us7pc")
 region_enabled = true
 region_rect = Rect2(716.49036, 85.7435, 71.91455, 71.38959)
@@ -234,9 +231,9 @@ region_enabled = true
 region_rect = Rect2(716.49036, 85.7435, 71.91455, 71.38959)
 
 [node name="Sprite2D27" type="Sprite2D" parent="Furniture" unique_id=731371828]
-position = Vector2(46.333344, 253.3332)
+position = Vector2(46.333344, 248.00922)
 rotation = 4.712389
-scale = Vector2(0.5724699, 0.69173324)
+scale = Vector2(0.42249805, 0.69173324)
 texture = ExtResource("4_us7pc")
 region_enabled = true
 region_rect = Rect2(716.49036, 85.7435, 71.91455, 71.38959)
@@ -288,20 +285,16 @@ texture = ExtResource("4_us7pc")
 region_enabled = true
 region_rect = Rect2(605.17755, 25.902235, 69.81482, 57.216644)
 
-[node name="CollisionShape2D" parent="Furniture" index="33" unique_id=1922214076]
-position = Vector2(118.666664, 14.583332)
-shape = SubResource("RectangleShape2D_owikg")
-
 [node name="CollisionShape2D2" type="CollisionShape2D" parent="Furniture" unique_id=2037115612]
-position = Vector2(217.16666, 207.625)
+position = Vector2(219.66667, 205)
 shape = SubResource("RectangleShape2D_b0t7l")
 
 [node name="CollisionShape2D3" type="CollisionShape2D" parent="Furniture" unique_id=2037078005]
-position = Vector2(16.333313, 207.66667)
+position = Vector2(17, 205)
 shape = SubResource("RectangleShape2D_b0t7l")
 
 [node name="CollisionShape2D4" type="CollisionShape2D" parent="Furniture" unique_id=1653493839]
-position = Vector2(74.833336, 87.64583)
+position = Vector2(74.833336, 88.83333)
 shape = SubResource("RectangleShape2D_mkswd")
 
 [node name="CollisionShape2D5" type="CollisionShape2D" parent="Furniture" unique_id=1907850974]
@@ -309,11 +302,16 @@ position = Vector2(177, 89.33333)
 shape = SubResource("RectangleShape2D_mkswd")
 
 [node name="CollisionShape2D6" type="CollisionShape2D" parent="Furniture" unique_id=1258778112]
-position = Vector2(118.33333, 164.33333)
+position = Vector2(118.33333, 163.33333)
 shape = SubResource("RectangleShape2D_mkswd")
 
-[node name="CollisionShape2D7" type="CollisionShape2D" parent="Furniture" unique_id=1308253704]
-position = Vector2(116.666664, 231.33333)
-shape = SubResource("RectangleShape2D_mkswd")
+[node name="WeaponSpot" type="Marker2D" parent="." unique_id=1547689682]
+position = Vector2(478, 853)
+
+[node name="Decoy1" type="Marker2D" parent="." unique_id=804532663]
+position = Vector2(860, 362)
+
+[node name="Decoy2" type="Marker2D" parent="." unique_id=337174700]
+position = Vector2(121, 361)
 
 [editable path="Furniture"]

@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://be1gchjdmci3j"]
 
 [ext_resource type="Script" uid="uid://c5gdf5xuwdvqi" path="res://interior.gd" id="1_interior"]
-[ext_resource type="PackedScene" path="res://npc.tscn" id="2_npc"]
+[ext_resource type="PackedScene" uid="uid://c66abvlc7xtbb" path="res://npc.tscn" id="2_npc"]
 [ext_resource type="PackedScene" uid="uid://qgbhqca4jph2" path="res://interiors/furniture.tscn" id="3_75bdy"]
 [ext_resource type="Texture2D" uid="uid://bh4xtuow44jxp" path="res://Medieval Free Pack ( Dev Essentials ).png" id="4_p2rae"]
 
@@ -28,7 +28,7 @@ script = ExtResource("1_interior")
 building_name = "Leatherworker"
 
 [node name="Leatherworker" parent="." unique_id=754437531 instance=ExtResource("2_npc")]
-position = Vector2(336, 168)
+position = Vector2(336, 201)
 character = "Leatherworker"
 color = Color(0.478, 0.353, 0.227, 1)
 lines = PackedStringArray("Mind the hides, detective. They\'re still curing.", "The {victim}? Good customer. Always paid on time.", "I shut up shop early that night and went straight to the inn.")
@@ -41,6 +41,10 @@ scale = Vector2(3, 3)
 position = Vector2(117.91667, 108.5)
 scale = Vector2(0.96212155, 1.7884616)
 region_rect = Rect2(175.02136, 34.299286, 66.0495, 52)
+
+[node name="CollisionShape2D" parent="Furniture" index="1" unique_id=1922214076]
+position = Vector2(52, 31.333332)
+shape = SubResource("RectangleShape2D_8ghlg")
 
 [node name="Sprite2D6" type="Sprite2D" parent="Furniture" unique_id=933511325]
 position = Vector2(85.99999, -33.666653)
@@ -150,10 +154,6 @@ scale = Vector2(1.0546142, 0.7923699)
 texture = ExtResource("4_p2rae")
 region_enabled = true
 region_rect = Rect2(177.44583, 134.60857, 29.404907, 25.760696)
-
-[node name="CollisionShape2D" parent="Furniture" index="15" unique_id=1922214076]
-position = Vector2(52, 31.333332)
-shape = SubResource("RectangleShape2D_8ghlg")
 
 [node name="CollisionShape2D6" type="CollisionShape2D" parent="Furniture" unique_id=650164706]
 position = Vector2(13.666672, -26.958332)

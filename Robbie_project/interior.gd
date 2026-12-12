@@ -108,18 +108,26 @@ func _ready() -> void:
 	else:
 		player.teleport((Vector2(_spawn_tile(door)) + Vector2(0.5, 0.5)) * T)
 
-
-## Places this building's clues (from the current story) in the room corners.
 func _spawn_clues() -> void:
 	var n := room_tiles
 	var slots := [Vector2i(3, n - 4), Vector2i(n - 4, n - 4), Vector2i(3, 4), Vector2i(n - 4, 4)]
 	var i := 0
+	var decoy_count := 0
 	for c in Game.clues_for(building_name):
 		var clue := ClueScript.new()
 		clue.item = c.item
 		clue.searchable = c.searchable
 		clue.name = "Clue_%s" % c.item.id
-		clue.position = (Vector2(slots[i % slots.size()]) + Vector2(0.5, 0.5)) * T
+
+		var marker_name := "WeaponSpot"
+		if not c.searchable:
+			decoy_count += 1
+			marker_name = "Decoy%d" % decoy_count
+		var marker := get_node_or_null(marker_name) as Node2D
+		if marker:
+			clue.position = marker.position
+		else:
+			clue.position = (Vector2(slots[i % slots.size()]) + Vector2(0.5, 0.5)) * T
 		add_child(clue)
 		i += 1
 

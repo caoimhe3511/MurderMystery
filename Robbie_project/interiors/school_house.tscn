@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://dp4e27pnaymn1"]
 
 [ext_resource type="Script" uid="uid://c5gdf5xuwdvqi" path="res://interior.gd" id="1_interior"]
-[ext_resource type="PackedScene" path="res://npc.tscn" id="2_npc"]
+[ext_resource type="PackedScene" uid="uid://c66abvlc7xtbb" path="res://npc.tscn" id="2_npc"]
 [ext_resource type="PackedScene" uid="uid://qgbhqca4jph2" path="res://interiors/furniture.tscn" id="3_b1y7c"]
 [ext_resource type="Texture2D" uid="uid://bh4xtuow44jxp" path="res://Medieval Free Pack ( Dev Essentials ).png" id="4_28qo6"]
 
@@ -35,6 +35,10 @@ position = Vector2(6.880905, -34.39676)
 rotation = 1.5674257
 scale = Vector2(0.97840196, 0.6321841)
 region_rect = Rect2(499.99054, 96.78697, 40.943542, 33.069763)
+
+[node name="CollisionShape2D" parent="TableChair" index="1" unique_id=1922214076]
+position = Vector2(42.052643, 106.80377)
+shape = SubResource("RectangleShape2D_fd4oj")
 
 [node name="Sprite2D3" type="Sprite2D" parent="TableChair" unique_id=2007403262]
 position = Vector2(47.546043, -33.730103)
@@ -340,10 +344,6 @@ texture = ExtResource("4_28qo6")
 region_enabled = true
 region_rect = Rect2(320.00357, 128.02332, 14.379211, 14.430206)
 
-[node name="CollisionShape2D" parent="TableChair" index="39" unique_id=1922214076]
-position = Vector2(42.052643, 106.80377)
-shape = SubResource("RectangleShape2D_fd4oj")
-
 [node name="CollisionShape2D5" type="CollisionShape2D" parent="TableChair" unique_id=1827585289]
 position = Vector2(3.6223717, 106.01359)
 rotation = 0.0028732677
@@ -373,5 +373,14 @@ shape = SubResource("RectangleShape2D_b1y7c")
 [node name="CollisionShape2D8" type="CollisionShape2D" parent="TableChair" unique_id=1151020867]
 position = Vector2(109.81178, 103.81117)
 shape = SubResource("RectangleShape2D_28qo6")
+
+[node name="WeaponSpot" type="Marker2D" parent="." unique_id=1955492347]
+position = Vector2(117, 636)
+
+[node name="Decoy1" type="Marker2D" parent="." unique_id=570251879]
+position = Vector2(639, 654)
+
+[node name="Decoy2" type="Marker2D" parent="." unique_id=1756188508]
+position = Vector2(646, 105)
 
 [editable path="TableChair"]

@@ -238,4 +238,13 @@ rotation = -0.0101957405
 scale = Vector2(3.000001, 3.000001)
 shape = SubResource("RectangleShape2D_mtrps")
 
+[node name="WeaponSpot" type="Marker2D" parent="." unique_id=1183572399]
+position = Vector2(415, 87)
+
+[node name="Decoy1" type="Marker2D" parent="." unique_id=505724596]
+position = Vector2(154, 336)
+
+[node name="Decoy2" type="Marker2D" parent="." unique_id=899230005]
+position = Vector2(468, 595)
+
 [editable path="Table"]
