@@ -4,6 +4,7 @@ extends CanvasLayer
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	layer = 110   # draw above the Game HUD (layer 100)
 	hide()
 	%ResumeButton.pressed.connect(resume)
 	save_button.pressed.connect(_on_save_pressed)
@@ -14,7 +15,7 @@ func _ready() -> void:
 func _input(event: InputEvent) -> void:
 	if not event.is_action_pressed("ui_cancel"):
 		return
-	if not visible and (Game.in_dialogue or Game.inventory_open):
+	if not visible and (Game.in_dialogue or Game.inventory_open or Game.busy or _on_main_menu()):
 		return
 	if visible:
 		resume()
@@ -35,6 +36,10 @@ func _on_save_pressed() -> void:
 	SaveManager.save_game()
 	save_button.text = "Saved!"
 
+func _on_main_menu() -> bool:
+	var scene := get_tree().current_scene
+	return scene != null and scene.scene_file_path == "res://menu/scenes/main_menu.tscn"
+
 func _on_main_menu_pressed() -> void:
-	get_tree().paused = false
+	resume()
 	get_tree().change_scene_to_file("res://menu/scenes/main_menu.tscn")

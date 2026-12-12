@@ -38,6 +38,8 @@ func load_game() -> bool:
 
 	Game.inventory.clear()
 	var all_items: Array = [Game.story.weapon] + Game.story.decoys
+	for suspect in Game.story.suspects:
+		all_items.append(Game.motive_for(suspect))
 	for clue_id in data.get("clues", []):
 		for it in all_items:
 			if it.id == clue_id:
@@ -46,6 +48,8 @@ func load_game() -> bool:
 	Game.game_over = false
 	Game.inventory_open = false
 	Game.end_panel.visible = false
+	Game.accusing = false
+	Game.accuse_panel.visible = false
 	Game.inventory_panel.visible = false
 	Game.update_hud()
 

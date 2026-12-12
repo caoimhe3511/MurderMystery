@@ -5,12 +5,15 @@ const LightUtil := preload("res://light_util.gd")
 
 @export var speed := 300.0
 const RADIUS := 16.0
+const WALK_SOUND := "res://audio/walk.wav"             # outside in the village
+const WALK_SOUND_INSIDE := "res://audio/wood_walk.wav"  # inside any building
 
 var camera: Camera2D
 var glow: PointLight2D
 var torch: PointLight2D
 var frozen := false
 var facing := Vector2.RIGHT
+var footsteps: AudioStreamPlayer
 
 
 func _ready() -> void:
@@ -49,6 +52,16 @@ func _ready() -> void:
 	add_child(torch)
 	torch.position = Vector2(0, -20)
 	add_child(preload("res://characters/detective_sprite.gd").new())
+
+	footsteps = AudioStreamPlayer.new()
+	var scene := get_tree().current_scene
+	var inside := scene != null and scene.scene_file_path.begins_with("res://interiors/")
+	var sound := WALK_SOUND_INSIDE if inside else WALK_SOUND
+	if ResourceLoader.exists(sound):
+		footsteps.stream = load(sound)
+	add_child(footsteps)
+	if not inside:
+		footsteps.pitch_scale = 1.5   # outside steps play 1.5x faster
 	
 
 
@@ -81,12 +94,20 @@ func _axis(neg_key: Key, pos_key: Key, neg_action: String, pos_action: String) -
 func _physics_process(_delta: float) -> void:
 	if frozen or Game.in_dialogue or Game.inventory_open or Game.game_over:
 		velocity = Vector2.ZERO
+		footsteps.stop()
 		return
 	var dir := Vector2(
 		_axis(KEY_A, KEY_D, "ui_left", "ui_right"),
 		_axis(KEY_W, KEY_S, "ui_up", "ui_down"))
 	velocity = dir.normalized() * speed
 	move_and_slide()
+
+	# Footsteps: replay the sound while actually moving (not when pushing into a wall).
+	var walking := get_real_velocity().length() > 10.0
+	if walking and footsteps.stream and not footsteps.playing:
+		footsteps.play()
+	elif not walking and footsteps.playing:
+		footsteps.stop()
 
 	var to_mouse := get_global_mouse_position() - global_position
 	if to_mouse.length() > 4.0:

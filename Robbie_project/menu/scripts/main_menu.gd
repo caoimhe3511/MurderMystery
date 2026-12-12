@@ -20,6 +20,12 @@ func _ready() -> void:
 	fade_in()
 	flicker()
 	$CenterContainer/VBoxContainer/ContinueButton.disabled = not SaveManager.has_save()
+	var music := AudioStreamPlayer.new()
+	music.stream = preload("res://audio/DARKNESS.wav")
+	music.volume_db = -30.0
+	add_child(music)
+	music.play()
+	create_tween().tween_property(music, "volume_db", -6.0, 2.0)   # fade in over 2 seconds
 
 func make_box(bg: Color, border: Color) -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()
@@ -82,5 +88,5 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _set_game_hud(on: bool) -> void:
 	for child in Game.get_children():
-		if child is CanvasLayer:
+		if child is CanvasLayer and child.name != "PauseMenu":
 			child.visible = on
