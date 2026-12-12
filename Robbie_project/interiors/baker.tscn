@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://cgs7wmsuwferb"]
 
 [ext_resource type="Script" uid="uid://c5gdf5xuwdvqi" path="res://interior.gd" id="1_interior"]
-[ext_resource type="PackedScene" path="res://npc.tscn" id="2_npc"]
+[ext_resource type="PackedScene" uid="uid://c66abvlc7xtbb" path="res://npc.tscn" id="2_npc"]
 [ext_resource type="PackedScene" uid="uid://qgbhqca4jph2" path="res://interiors/furniture.tscn" id="3_mlxxy"]
 [ext_resource type="Texture2D" uid="uid://bh4xtuow44jxp" path="res://Medieval Free Pack ( Dev Essentials ).png" id="4_6j1c6"]
 
@@ -148,6 +148,15 @@ scale = Vector2(2.873134, 3)
 texture = ExtResource("4_6j1c6")
 region_enabled = true
 region_rect = Rect2(176.79562, 35.559677, 67, 44.2275)
+
+[node name="WeaponSpot" type="Marker2D" parent="." unique_id=1662426636]
+position = Vector2(592, 174)
+
+[node name="Decoy1" type="Marker2D" parent="." unique_id=1228508833]
+position = Vector2(271, 475)
+
+[node name="Decoy2" type="Marker2D" parent="." unique_id=1053155879]
+position = Vector2(525, 492)
 
 [editable path="Table2"]
 [editable path="Table4"]

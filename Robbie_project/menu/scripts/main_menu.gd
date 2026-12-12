@@ -20,6 +20,12 @@ func _ready() -> void:
 	fade_in()
 	flicker()
 	$CenterContainer/VBoxContainer/ContinueButton.disabled = not SaveManager.has_save()
+	var music := AudioStreamPlayer.new()
+	music.stream = preload("res://audio/DARKNESS.wav")
+	music.volume_db = -30.0
+	add_child(music)
+	music.play()
+	create_tween().tween_property(music, "volume_db", -6.0, 2.0)   # fade in over 2 seconds
 
 func make_box(bg: Color, border: Color) -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()
@@ -61,16 +67,15 @@ func flicker() -> void:
 	var t := create_tween()
 	t.tween_property($Vignette, "modulate:a", randf_range(0.8, 1.0), randf_range(0.08, 0.3))
 	t.finished.connect(flicker)
-
 func _on_new_game_pressed() -> void:
-	SaveManager.new_game()
+	SaveManager.delete_save()
 	_set_game_hud(true)
-	get_tree().change_scene_to_file("res://main.tscn")
-	
+	Game.new_game()
+
 func _on_continue_pressed() -> void:
-	if SaveManager.load_game():
-		
-		get_tree().change_scene_to_file("res://main.tscn")
+	_set_game_hud(true)
+	if not SaveManager.load_game():
+		_set_game_hud(false)
 
 func _on_quit_pressed() -> void:
 	get_tree().quit()
@@ -78,11 +83,10 @@ func _on_quit_pressed() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if OS.is_debug_build() and event is InputEventKey and event.pressed and event.keycode == KEY_F9:
 		SaveManager.delete_save()
-		SaveManager.reset_data()
 		$CenterContainer/VBoxContainer/ContinueButton.disabled = true
 		print("Save deleted")
-	
+
 func _set_game_hud(on: bool) -> void:
 	for child in Game.get_children():
-		if child is CanvasLayer:
+		if child is CanvasLayer and child.name != "PauseMenu":
 			child.visible = on

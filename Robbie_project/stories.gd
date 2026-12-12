@@ -39,7 +39,7 @@ const STORIES := [
 			{"id": "scalpel", "name": "Doctor's Scalpel", "building": "School house",
 				"desc": "The Doctor's scalpel, with a little dried blood on it. He came here from the Blacksmith's to deliver the School Master's baby."},
 		],
-		"main": {"id": "chop_mark", "name": "Chop Mark", "building": "Blacksmith", "spot": "Bedframe", "kind": "evidence",
+		"main": {"id": "chop_mark", "name": "Chop Mark", "building": "Blacksmith", "spot": "Bedframe", "type": "clue",
 			"desc": "A deep chop in the bedframe, left by a heavy, wide blade."},
 		"suspects": {
 			"Butcher": {
@@ -97,7 +97,7 @@ const STORIES := [
 			{"id": "shears", "name": "Barber's Shears", "building": "Landlord",
 				"desc": "The Barber's shears, with a little blood on them. He spent the evening with the Landlord."},
 		],
-		"main": {"id": "flour", "name": "Flour Marks", "building": "Blacksmith", "spot": "Body", "kind": "evidence",
+		"main": {"id": "flour", "name": "Flour Marks", "building": "Blacksmith", "spot": "Body", "type": "clue",
 			"desc": "A dusting of flour on the Blacksmith's collar, and a round, heavy bruise on his head."},
 		"suspects": {
 			"Baker": {
@@ -155,7 +155,7 @@ const STORIES := [
 			{"id": "syringe", "name": "Doctor's Syringe", "building": "School house",
 				"desc": "The Doctor's huge syringe. He left it in a hurry when the School Master's wife went into labour."},
 		],
-		"main": {"id": "missing_keys", "name": "Missing Keys", "building": "Blacksmith", "spot": "Key hook", "kind": "evidence",
+		"main": {"id": "missing_keys", "name": "Missing Keys", "building": "Blacksmith", "spot": "Key hook", "type": "clue",
 			"desc": "The Blacksmith's shop keys are gone from their hook. His ledger lies open: the Leatherworker owes him a fortune."},
 		"suspects": {
 			"Leatherworker": {
@@ -213,7 +213,7 @@ const STORIES := [
 			{"id": "award", "name": "Best School Master Award", "building": "School house",
 				"desc": "The School Master's award, the one the Barman mocked in front of the whole bar."},
 		],
-		"main": {"id": "letter", "name": "Letter to the Landlord", "building": "The Inn", "spot": "Writing desk", "kind": "evidence",
+		"main": {"id": "letter", "name": "Letter to the Landlord", "building": "The Inn", "spot": "Writing desk", "type": "clue",
 			"desc": "The Barman's letter asking the Landlord to rent the empty building across the road for “my own tavern”."},
 		"suspects": {
 			"Innkeeper": {
@@ -271,7 +271,7 @@ const STORIES := [
 			{"id": "baking_pan", "name": "Baker's Baking Pan", "building": "Baker",
 				"desc": "The pan the Baker took a pie up to the Barman in."},
 		],
-		"main": {"id": "wood_chips", "name": "Wood Chips", "building": "The Inn", "spot": "Floorboards", "kind": "evidence",
+		"main": {"id": "wood_chips", "name": "Wood Chips", "building": "The Inn", "spot": "Floorboards", "type": "clue",
 			"desc": "Fresh wood chips trodden into the floor by the body."},
 		"suspects": {
 			"Lumberer": {
@@ -329,7 +329,7 @@ const STORIES := [
 			{"id": "attendance_book", "name": "Attendance Book", "building": "Doctor",
 				"desc": "The School Master's huge attendance book, with a bit of blood on the cover. The Doctor strapped his ankle last night."},
 		],
-		"main": {"id": "fake_coins", "name": "Fake Coins", "building": "The Inn", "spot": "Takings drawer", "kind": "evidence",
+		"main": {"id": "fake_coins", "name": "Fake Coins", "building": "The Inn", "spot": "Takings drawer", "type": "clue",
 			"desc": "Coins from the takings that bend between your teeth. Fake. The Barman had kept them aside."},
 		"suspects": {
 			"Blacksmith": {
@@ -387,7 +387,7 @@ const STORIES := [
 			{"id": "fire_poker", "name": "Innkeeper's Fire Poker", "building": "Landlord",
 				"desc": "The Innkeeper's fire poker. He lit the Doctor's fire the night before he died."},
 		],
-		"main": {"id": "letters", "name": "Doctor's Letters", "building": "Doctor", "spot": "Writing desk", "kind": "evidence",
+		"main": {"id": "letters", "name": "Doctor's Letters", "building": "Doctor", "spot": "Writing desk", "type": "clue",
 			"desc": "Letters from the Doctor to the School Master's wife: “Kiss our son for me.”"},
 		"suspects": {
 			"School Master": {
@@ -445,7 +445,7 @@ const STORIES := [
 			{"id": "leather_strap", "name": "Leather Strap", "building": "Landlord",
 				"desc": "A spare strap for the Doctor's surgery table. The Doctor wouldn't pay for them."},
 		],
-		"main": {"id": "burnt_letter", "name": "Burnt Letter", "building": "Doctor", "spot": "Stove", "kind": "evidence",
+		"main": {"id": "burnt_letter", "name": "Burnt Letter", "building": "Doctor", "spot": "Stove", "type": "clue",
 			"desc": "Ashes of a letter in the stove. You can still read “...to the council...” and “...tonic...”."},
 		"suspects": {
 			"Barber": {
@@ -503,7 +503,7 @@ const STORIES := [
 			{"id": "tongs", "name": "Blacksmith's Tongs", "building": "Baker",
 				"desc": "The Blacksmith's tongs. The Baker says his forge rang all night."},
 		],
-		"main": {"id": "green_glass", "name": "Green Glass", "building": "Doctor", "spot": "Bed", "kind": "evidence",
+		"main": {"id": "green_glass", "name": "Green Glass", "building": "Doctor", "spot": "Bed", "type": "clue",
 			"desc": "Shards of green bottle glass in the Doctor's hair and on his pillow."},
 		"suspects": {
 			"Barman": {

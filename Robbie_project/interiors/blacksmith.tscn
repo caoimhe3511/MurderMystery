@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://sio2cfrabkcr"]
 
 [ext_resource type="Script" uid="uid://c5gdf5xuwdvqi" path="res://interior.gd" id="1_interior"]
-[ext_resource type="PackedScene" path="res://npc.tscn" id="2_npc"]
+[ext_resource type="PackedScene" uid="uid://c66abvlc7xtbb" path="res://npc.tscn" id="2_npc"]
 [ext_resource type="PackedScene" uid="uid://qgbhqca4jph2" path="res://interiors/furniture.tscn" id="3_jnu6d"]
 [ext_resource type="Texture2D" uid="uid://bh4xtuow44jxp" path="res://Medieval Free Pack ( Dev Essentials ).png" id="4_8h6nv"]
 
@@ -15,7 +15,7 @@ size = Vector2(37.58334, 43.749992)
 size = Vector2(32.124985, 28.541683)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wcaih"]
-size = Vector2(92.333336, 59.5)
+size = Vector2(88.66667, 55.750027)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_sfgqh"]
 size = Vector2(42, 32.833336)
@@ -53,16 +53,16 @@ position = Vector2(-117.895836, 4.583334)
 scale = Vector2(1.2317708, 0.9731183)
 region_rect = Rect2(319.08548, 97.007965, 48.75894, 31.054901)
 
+[node name="CollisionShape2D" parent="Oven4" index="1" unique_id=1922214076]
+position = Vector2(18.291672, 8.333332)
+shape = SubResource("RectangleShape2D_khmbk")
+
 [node name="Sprite2D2" type="Sprite2D" parent="Oven4" unique_id=1262442088]
 position = Vector2(17.333332, 3.666667)
 scale = Vector2(0.9635416, 1)
 texture = ExtResource("4_8h6nv")
 region_enabled = true
 region_rect = Rect2(319.08548, 97.007965, 48.75894, 31.054901)
-
-[node name="CollisionShape2D" parent="Oven4" index="2" unique_id=1922214076]
-position = Vector2(18.291672, 8.333332)
-shape = SubResource("RectangleShape2D_khmbk")
 
 [node name="Table" parent="." unique_id=975164641 instance=ExtResource("3_jnu6d")]
 position = Vector2(556, 121)
@@ -73,9 +73,13 @@ position = Vector2(-148.66666, 145)
 scale = Vector2(1.4687502, 1.325)
 region_rect = Rect2(480.36444, 137.39407, 32.592834, 40.404327)
 
+[node name="CollisionShape2D" parent="Table" index="1" unique_id=1922214076]
+position = Vector2(-149, 143.33334)
+shape = SubResource("RectangleShape2D_puq67")
+
 [node name="Sprite2D2" type="Sprite2D" parent="Table" unique_id=1624336568]
-position = Vector2(0.66666174, 143)
-scale = Vector2(1.4687502, 1.325)
+position = Vector2(1.916666, 144.08333)
+scale = Vector2(1.390625, 1.2708335)
 texture = ExtResource("4_8h6nv")
 region_enabled = true
 region_rect = Rect2(480.36444, 137.39407, 32.592834, 40.404327)
@@ -87,10 +91,6 @@ scale = Vector2(1.0405267, 0.8551173)
 texture = ExtResource("4_8h6nv")
 region_enabled = true
 region_rect = Rect2(176.1305, 99.33382, 32.592834, 29.926239)
-
-[node name="CollisionShape2D" parent="Table" index="3" unique_id=1922214076]
-position = Vector2(-149, 143.33334)
-shape = SubResource("RectangleShape2D_puq67")
 
 [node name="CollisionShape2D3" type="CollisionShape2D" parent="Table" unique_id=822984997]
 position = Vector2(-73.27086, 145.60416)
@@ -110,6 +110,9 @@ rotation = -1.5621722
 scale = Vector2(0.6616554, 0.775001)
 region_rect = Rect2(513.449, 67.625885, 45.534546, 13.761559)
 
+[node name="CollisionShape2D" parent="Oven3" index="1" unique_id=1922214076]
+position = Vector2(-26.333334, 0.6666665)
+
 [node name="Sprite2D2" type="Sprite2D" parent="Oven3" unique_id=1648133814]
 position = Vector2(-90.33332, 140.00002)
 rotation = 1.5754828
@@ -117,9 +120,6 @@ scale = Vector2(0.6616554, 0.775001)
 texture = ExtResource("4_8h6nv")
 region_enabled = true
 region_rect = Rect2(513.449, 67.625885, 45.534546, 13.761559)
-
-[node name="CollisionShape2D" parent="Oven3" index="2" unique_id=1922214076]
-position = Vector2(-26.333334, 0.6666665)
 
 [node name="UTable" parent="." unique_id=1854389878 instance=ExtResource("3_jnu6d")]
 position = Vector2(158.00002, 484)
@@ -176,7 +176,7 @@ region_enabled = true
 region_rect = Rect2(512.33594, 48.926308, 45.534546, 15.677689)
 
 [node name="CollisionShape2D" parent="UTable" index="1" unique_id=1922214076]
-position = Vector2(59.33333, -43)
+position = Vector2(59, -44.87503)
 shape = SubResource("RectangleShape2D_wcaih")
 
 [node name="Fire" parent="." unique_id=251808761 instance=ExtResource("3_jnu6d")]
@@ -204,6 +204,15 @@ region_rect = Rect2(403.27765, 30.917603, 45, 52)
 [node name="CollisionShape2D" parent="Oven2" index="1" unique_id=1922214076]
 position = Vector2(-78.083336, -77.666664)
 shape = SubResource("RectangleShape2D_yo1le")
+
+[node name="WeaponSpot" type="Marker2D" parent="." unique_id=2024942777]
+position = Vector2(225, 587)
+
+[node name="Decoy1" type="Marker2D" parent="." unique_id=1819080275]
+position = Vector2(443, 582)
+
+[node name="Decoy2" type="Marker2D" parent="." unique_id=1866504497]
+position = Vector2(128, 237)
 
 [editable path="Oven"]
 [editable path="Oven4"]

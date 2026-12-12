@@ -111,11 +111,14 @@ func _ready() -> void:
 	player.teleport(spawn_pos)
 
 
-## Places this building's clues (from the current story) on floor the player can walk to.
-## To choose spots yourself, add Marker2D nodes named "ClueSpot1", "ClueSpot2"... to the room;
-## they are used first (the real weapon's hiding spot goes on ClueSpot1).
-## Spots are worked out for every clue in the room (even ones not unlocked yet) so each clue
-## always lands in the same place. Locked clues appear later via refresh_clues().
+## Places this building's clues (from the current story).
+## Clues go on hand-placed Marker2D nodes in the room:
+##   WeaponSpot - the killer's clue: the murder weapon, or the main clue in the victim's house.
+##                If both are in the same room, the weapon gets WeaponSpot and the main clue
+##                goes on free floor (or on a MainSpot marker, if the room has one).
+##   Decoy1, Decoy2 - the decoy items, in the order they're listed in stories.gd
+## A clue with no marker in this room is put on free floor the player can walk to.
+## Locked clues (main clue / weapon before their lead) appear later via refresh_clues().
 var _clue_spots := {}   # clue id -> position
 
 
@@ -123,9 +126,27 @@ func _spawn_clues(spawn_pos: Vector2) -> void:
 	var clues := Game.clues_for(building_name)
 	if clues.is_empty():
 		return
-	var spots := _find_clue_spots(clues.size(), spawn_pos)
-	for i in clues.size():
-		_clue_spots[clues[i].item.id] = spots[i]
+	var unplaced := []
+	var taken := []
+	var decoy_count := 0
+	for c in clues:
+		var marker_name := "Decoy%d" % (decoy_count + 1)
+		if c.searchable:
+			var is_weapon: bool = c.item.id == Game.story.weapon.id
+			var weapon_here: bool = Game.story.weapon.building == building_name
+			marker_name = "WeaponSpot" if is_weapon or not weapon_here else "MainSpot"
+		else:
+			decoy_count += 1
+		var marker := get_node_or_null(marker_name) as Node2D
+		if marker:
+			_clue_spots[c.item.id] = marker.position
+			taken.append(marker.position)
+		else:
+			unplaced.append(c)
+	if not unplaced.is_empty():
+		var spots := _find_clue_spots(unplaced.size(), spawn_pos, taken)
+		for i in unplaced.size():
+			_clue_spots[unplaced[i].item.id] = spots[i]
 	refresh_clues()
 
 
@@ -148,24 +169,17 @@ const CLEARANCE := 20.0       # free space needed around a clue (player radius i
 const CLUE_GAP := 110.0       # keep clues apart so their prompts don't overlap
 
 
-func _find_clue_spots(count: int, spawn_pos: Vector2) -> Array:
+## Fallback for clues without a marker: free, reachable floor away from the door, NPCs and
+## the clues already placed ("taken").
+func _find_clue_spots(count: int, spawn_pos: Vector2, taken: Array = []) -> Array:
 	var spots := []
-	var markers := []
-	for child in get_children():
-		if child is Marker2D and child.name.begins_with("ClueSpot"):
-			markers.append(child)
-	markers.sort_custom(func(a, b): return a.name.naturalnocasecmp_to(b.name) < 0)
-	for m in markers:
-		spots.append(m.position)
-	if spots.size() >= count:
-		return spots.slice(0, count)
 
 	var blockers := _collect_blockers()
 	var npcs := []
 	for child in get_children():
 		if child.has_method("get_prompt"):
 			npcs.append(child.position)
-	var avoid := [spawn_pos]
+	var avoid := [spawn_pos] + taken
 	for i in _doors().size():
 		avoid.append((Vector2(_mat_tile(i)) + Vector2(0.5, 0.5)) * T)
 

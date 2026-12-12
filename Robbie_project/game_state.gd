@@ -1,7 +1,7 @@
 extends Node
 ## Autoload "Game": picks a story when the game boots, remembers which door you used,
 ## handles the fade-to-black scene changes, dialogue (with voice lines), the clue inventory,
-## clue minigames and accusing a suspect.
+## clue minigames, the journal, music and the accusation screen.
 ##
 ## Pacing of a case:  clue, clue  ->  interrogate  ->  clue, clue  ->  accuse
 ##   1. Find the 2 decoy items somewhere in the village. Suspects won't talk until you have both.
@@ -9,10 +9,16 @@ extends Node
 ##      one innocent points to the main clue in the victim's house, the other to the murder weapon,
 ##      and the killer gives a false lead.
 ##   3. Each lead makes its clue appear. Find both.
-##   4. With all 4 clues you can accuse a suspect.
+##   4. With all 4 clues you can accuse: pick the suspect, the weapon and the motive.
+##      (Motives go in the journal when you ask a suspect about their business with the victim.)
 
 const Stories := preload("res://stories.gd")
 const VILLAGE_SCENE := "res://main.tscn"
+## Background music. Village = outside, interior = inside any building. Missing files are just skipped.
+const MUSIC_VILLAGE := "res://audio/memory_of_a_dream.wav"
+const MUSIC_INTERIOR := "res://audio/WALTZ.wav"
+const MUSIC_VOLUME_DB := -8.0
+const WALTZ_VOLUME := 0.5   # waltz plays at 50% of the normal music volume
 const VOICE_DIR := "res://voices"
 const VOICE_EXTS := ["ogg", "wav", "mp3"]
 const MINIGAME_DIR := "res://minigames"
@@ -46,10 +52,23 @@ var hud: Label
 var banner: Label
 var inventory_panel: PanelContainer
 var inventory_list: VBoxContainer
+var inventory_tab := 0                      # 0 = Clues, 1 = Weapons, 2 = Motives, 3 = Leads
+var tab_buttons: Array[Button] = []
+const TABS := ["Clues", "Weapons", "Motives", "Leads"]
+const TAB_TYPES := ["clue", "weapon", "motive", "lead"]
 var end_panel: PanelContainer
+# Accusation screen
+var accusing := false
+var accuse_panel: PanelContainer
+var accuse_cols: Array[VBoxContainer] = []
+var accuse_options := [[], [], []]   # suspect names, weapon items, motive items
+var accuse_pick := [-1, -1, -1]      # selected index in each column (-1 = nothing picked)
+var accuse_button: Button
 var end_title: Label
 var end_text: Label
 var voice: AudioStreamPlayer
+var music: AudioStreamPlayer
+var _music_scene: Node = null   # scene the music was last chosen for
 
 # Dialogue
 var nearby: Node = null   # NPC or clue you can interact with (needs get_prompt() and interact(pos))
@@ -76,7 +95,45 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	voice = AudioStreamPlayer.new()
 	add_child(voice)
+	music = AudioStreamPlayer.new()
+	music.volume_db = MUSIC_VOLUME_DB
+	add_child(music)
 	_build_ui()
+	# Pause menu lives here so Esc works in every scene (village and all interiors).
+	var pause_menu := preload("res://menu/scenes/pause_menu.tscn").instantiate()
+	pause_menu.name = "PauseMenu"
+	add_child(pause_menu)
+
+
+# ---------- music ----------
+
+## Picks the music whenever the scene changes: village track outside, waltz inside a building,
+## nothing on the menus (the main menu plays its own).
+func _process(_delta: float) -> void:
+	var scene := get_tree().current_scene
+	if scene == _music_scene:
+		return
+	_music_scene = scene
+	if scene == null:
+		return
+	if scene.scene_file_path == VILLAGE_SCENE:
+		play_music(MUSIC_VILLAGE)
+	elif scene.scene_file_path.begins_with("res://interiors/"):
+		play_music(MUSIC_INTERIOR)
+	else:
+		music.stop()
+
+
+func play_music(path: String) -> void:
+	if music.playing and music.stream and music.stream.resource_path == path:
+		return   # already playing this track, don't restart it
+	if not ResourceLoader.exists(path):
+		push_warning("Music file not found: " + path)
+		music.stop()
+		return
+	music.stream = load(path)
+	music.volume_db = MUSIC_VOLUME_DB + (linear_to_db(WALTZ_VOLUME) if path == MUSIC_INTERIOR else 0.0)
+	music.play()
 
 
 ## Interior scene for a building, e.g. "The Inn" -> res://interiors/the_inn.tscn
@@ -102,6 +159,8 @@ func new_game() -> void:
 	inventory_open = false
 	end_panel.visible = false
 	inventory_panel.visible = false
+	accusing = false
+	accuse_panel.visible = false
 	_intro_pending = true
 	print("Story %d: %s killed the %s" % [story.id, story.killer, victim])   # for testing
 	enter_building(VICTIMS[victim], 0)
@@ -125,6 +184,19 @@ func clues_for(building_name: String) -> Array:
 		if d.building == building_name:
 			out.append({"item": d, "searchable": false, "available": true})
 	return out
+
+
+## The 4 physical clues of this story: 2 decoys, the main clue, the weapon.
+func story_clues() -> Array:
+	return story.decoys + [story.main, story.weapon]
+
+
+func clues_found() -> int:
+	var n := 0
+	for c in story_clues():
+		if has_clue(c.id):
+			n += 1
+	return n
 
 
 func decoys_found() -> int:
@@ -250,8 +322,8 @@ func objective() -> String:
 	if unlocked.size() < 2:
 		return "Question the suspects - ask who they think did it (leads %d/2)" % unlocked.size()
 	if not can_accuse():
-		return "Follow your leads (clues %d/4)" % inventory.size()
-	return "You have all the clues. Talk to a suspect to accuse them."
+		return "Follow your leads (clues %d/4)" % clues_found()
+	return "You have all the clues. Talk to a suspect to accuse them (you need their motive too)."
 
 
 func show_banner(text: String) -> void:
@@ -297,7 +369,7 @@ func _suspect_menu(character: String) -> void:
 	for q in Stories.QUESTIONS:
 		options.append(q)
 	if can_accuse():
-		options.append("I'm accusing you of murder.")
+		options.append("I'm accusing someone of murder.")
 	options.append("Goodbye.")
 	choose(character, "What do you want to ask?", options, _on_suspect_choice.bind(character, can_accuse()))
 
@@ -310,7 +382,10 @@ func _on_suspect_choice(i: int, character: String, accuse_shown: bool) -> void:
 			_got_lead.bind(character))
 	elif i < 3:
 		var key := "op%d" % (i + 1)
-		say(character, [_line(character, key, s[key])], _suspect_menu.bind(character))
+		var then := _suspect_menu.bind(character)
+		if i == 0 and not has_clue(motive_for(character).id):
+			then = _found_motive.bind(character)
+		say(character, [_line(character, key, s[key])], then)
 	elif i == 3 and accuse_shown:
 		_accuse(character)
 	else:
@@ -340,35 +415,117 @@ func _got_lead(character: String) -> void:
 	_suspect_menu(character)
 
 
+## A suspect's motive. Uses "motive" from stories.gd if the scriptwriter has added one, e.g.
+##   "motive": {"name": "Cheated over a pig", "desc": "..."}
+## otherwise falls back to their answer to "What was your business with the victim?".
+func motive_for(character: String) -> Dictionary:
+	var s: Dictionary = story.suspects[character]
+	var m: Dictionary = s.get("motive", {})
+	return {
+		"id": "motive_" + character.to_lower().replace(" ", "_"),
+		"name": m.get("name", "%s's motive" % character),
+		"desc": m.get("desc", s.op1),
+		"type": "motive",
+	}
+
+
+func _found_motive(character: String) -> void:
+	var m := motive_for(character)
+	add_clue(m)
+	say("Motive noted", [{"text": "Added to your journal: %s." % m.name}], _suspect_menu.bind(character))
+
+
+func weapons_found() -> Array:
+	return inventory.filter(func(it): return it.get("type", "weapon") == "weapon")
+
+
+func motives_found() -> Array:
+	return inventory.filter(func(it): return it.get("type", "weapon") == "motive")
+
+
+## "I'm accusing someone of murder." in a suspect's menu opens the accusation screen with them picked.
 func _accuse(character: String) -> void:
-	if inventory.is_empty():
-		say("Detective", [{"text": "I can't accuse anyone without evidence. I need to find the murder weapon first."}],
-			_suspect_menu.bind(character))
-		return
-	var weapons := []
-	for it in inventory:
-		if it.get("kind", "weapon") == "weapon":
-			weapons.append(it)
-	var options := []
-	for it in weapons:
-		options.append(it.name)
-	options.append("Never mind.")
-	choose("Detective", "Which weapon did the %s use?" % character.to_lower(), options,
-		_on_weapon_choice.bind(character, weapons))
+	open_accusation(character)
 
 
-func _on_weapon_choice(i: int, character: String, weapons: Array) -> void:
-	if i >= weapons.size():
-		_suspect_menu(character)
+# ---------- accusation screen ----------
+
+func open_accusation(preselect := "") -> void:
+	end_dialogue()
+	accusing = true
+	in_dialogue = true   # freezes the player, hides prompts and blocks the pause menu
+	accuse_options = [suspect_names(), weapons_found(), motives_found()]
+	accuse_pick = [accuse_options[0].find(preselect), -1, -1]
+	_refresh_accusation()
+	accuse_panel.visible = true
+	_update_prompt()
+
+
+func close_accusation() -> void:
+	accusing = false
+	in_dialogue = false
+	accuse_panel.visible = false
+	_update_prompt()
+
+
+func _accuse_pick(col: int, i: int) -> void:
+	accuse_pick[col] = i
+	_refresh_accusation()
+
+
+func _refresh_accusation() -> void:
+	var empty_text := ["", "No weapons found yet.", "No motives found yet.\nAsk suspects about their business with the {victim}."]
+	for col in 3:
+		var list := accuse_cols[col]
+		for c in list.get_children():
+			list.remove_child(c)
+			c.queue_free()
+		var opts: Array = accuse_options[col]
+		if opts.is_empty():
+			var l := _label(empty_text[col].replace("{victim}", victim.to_lower()), 16, Color(TEXT_COL, 0.6))
+			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			list.add_child(l)
+		for i in opts.size():
+			var picked: bool = accuse_pick[col] == i
+			var text: String = opts[i] if col == 0 else opts[i].name
+			var b := Button.new()
+			b.text = ("> " if picked else "   ") + text
+			b.flat = true
+			b.focus_mode = Control.FOCUS_NONE
+			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			b.add_theme_font_size_override("font_size", 19)
+			b.add_theme_color_override("font_color", GOLD if picked else TEXT_COL)
+			b.add_theme_color_override("font_hover_color", GOLD)
+			b.pressed.connect(_accuse_pick.bind(col, i))
+			list.add_child(b)
+	accuse_button.disabled = -1 in accuse_pick
+
+
+func _on_accuse_pressed() -> void:
+	if -1 in accuse_pick:
 		return
-	var item: Dictionary = weapons[i]
-	var solved: bool = character == story.killer and item.id == story.weapon.id
+	var suspect: String = accuse_options[0][accuse_pick[0]]
+	var weapon: Dictionary = accuse_options[1][accuse_pick[1]]
+	var motive: Dictionary = accuse_options[2][accuse_pick[2]]
+	close_accusation()
+	resolve_accusation(suspect, weapon, motive)
+
+
+## Compares the choice with the real killer, weapon and motive, then shows the right ending.
+func resolve_accusation(suspect: String, weapon: Dictionary, motive: Dictionary) -> void:
+	var right_suspect: bool = suspect == story.killer
+	var right_weapon: bool = weapon.id == story.weapon.id
+	var right_motive: bool = motive.id == motive_for(story.killer).id
+	var solved: bool = right_suspect and right_weapon and right_motive
 	var line: Dictionary
-	if character != story.killer or solved:
-		line = _line(character, "ending", story.suspects[character].ending)
-	else:
+	if solved or not right_suspect:
+		line = _line(suspect, "ending", story.suspects[suspect].ending)
+	elif not right_weapon:
 		line = {"text": "The %s doesn't match the wound. The %s walks free, and the real weapon is never found." % [
-			item.name, character]}
+			weapon.name, suspect]}
+	else:
+		line = {"text": "You have the weapon, but not the reason. \"%s\" doesn't hold up in front of the village, and the %s walks free." % [
+			motive.name, suspect]}
 	say("Case closed" if solved else "Wrong accusation", [line], _show_end.bind(solved))
 
 
@@ -416,6 +573,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			new_game()
 		else:
 			handled = false
+	elif accusing:
+		if key == KEY_ESCAPE:
+			close_accusation()
+		else:
+			handled = false
 	elif in_dialogue and choosing:
 		if key == KEY_W or key == KEY_UP:
 			_select_choice(choice_index - 1)
@@ -437,6 +599,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			_toggle_inventory()
 	elif inventory_open and key == KEY_ESCAPE:
 		_toggle_inventory()
+	elif inventory_open and (key == KEY_A or key == KEY_LEFT):
+		_set_inventory_tab(inventory_tab - 1)
+	elif inventory_open and (key == KEY_D or key == KEY_RIGHT):
+		_set_inventory_tab(inventory_tab + 1)
+	elif inventory_open and key >= KEY_1 and key < KEY_1 + TABS.size():
+		_set_inventory_tab(key - KEY_1)
 	elif key == KEY_E and not busy and not inventory_open and nearby != null and is_instance_valid(nearby):
 		var player := get_tree().current_scene.get_node_or_null("Detective") as Node2D
 		var pos: Vector2 = player.global_position if player else nearby.global_position + Vector2.DOWN
@@ -590,23 +758,63 @@ func _refresh_inventory() -> void:
 	if story.is_empty():
 		return
 	inventory_list.add_child(_label("> " + objective(), 18, TEXT_COL))
-	inventory_list.add_child(_label("Clues  %d/4" % inventory.size(), 24, GOLD))
-	if inventory.is_empty():
-		inventory_list.add_child(_label("No clues yet. Search the buildings around the village.", 17, TEXT_COL))
+	# Item type: "clue", "weapon" or "motive". Items with no "type" (the story's weapon and decoys) are weapons.
+	var wanted: String = TAB_TYPES[inventory_tab]
+	var shown := 0
+	if wanted == "lead":
+		for l in leads:
+			shown += 1
+			var lead := _label("%s: %s" % [l.from, l.text], 17, TEXT_COL)
+			lead.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			inventory_list.add_child(lead)
 	for it in inventory:
-		inventory_list.add_child(_label(it.name, 20, GOLD))
+		if it.get("type", "weapon") != wanted:
+			continue
+		shown += 1
+		var row := HBoxContainer.new()
+		var icon_path := "res://weapons/%s.png" % it.id
+		if ResourceLoader.exists(icon_path):
+			var icon := TextureRect.new()
+			icon.texture = load(icon_path)
+			icon.custom_minimum_size = Vector2(48, 48)
+			icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			row.add_child(icon)
+		var name_label := _label(it.name, 21, GOLD)
+		name_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(name_label)
+		inventory_list.add_child(row)
 		var desc := _label(it.desc, 17, TEXT_COL)
 		desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		inventory_list.add_child(desc)
-	if can_interrogate():
-		inventory_list.add_child(_label("Leads", 24, GOLD))
-		if leads.is_empty():
-			inventory_list.add_child(_label("Ask the suspects who they think did it.", 17, TEXT_COL))
-		for l in leads:
-			var text := "%s: %s" % [l.from, l.text]
-			var lead := _label(text, 17, TEXT_COL)
-			lead.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			inventory_list.add_child(lead)
+	if shown == 0:
+		var empty_text: String = ["No clues yet. Follow the suspects' leads.",
+			"No weapons yet. Search the buildings around the village.",
+			"No motives yet. Ask the suspects about their business with the victim.",
+			"No leads yet. Ask the suspects who they think did it."][inventory_tab]
+		var empty := _label(empty_text, 18, Color(TEXT_COL, 0.6))
+		empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		inventory_list.add_child(empty)
+	for i in tab_buttons.size():
+		var b := tab_buttons[i]
+		var n := leads.size() if TAB_TYPES[i] == "lead" else _count_type(TAB_TYPES[i])
+		b.text = "%s (%d)" % [TABS[i], n]
+		var col := GOLD if i == inventory_tab else Color(TEXT_COL, 0.6)
+		b.add_theme_color_override("font_color", col)
+		b.add_theme_color_override("font_hover_color", GOLD)
+
+
+func _count_type(type: String) -> int:
+	var n := 0
+	for it in inventory:
+		if it.get("type", "weapon") == type:
+			n += 1
+	return n
+
+
+func _set_inventory_tab(i: int) -> void:
+	inventory_tab = wrapi(i, 0, TABS.size())
+	_refresh_inventory()
 
 
 # ---------- UI ----------
@@ -656,6 +864,7 @@ func _build_ui() -> void:
 
 	_build_inventory_ui(layer)
 	_build_dialogue_ui(layer)
+	_build_accusation_ui(layer)
 	_build_end_ui(layer)
 
 	# Minigames are drawn on top of the game UI.
@@ -689,7 +898,20 @@ func _build_inventory_ui(layer: CanvasLayer) -> void:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 10)
 	inventory_panel.add_child(box)
-	box.add_child(_label("Case notes", 28, GOLD))
+	box.add_child(_label("Journal", 28, GOLD))
+
+	var tabs := HBoxContainer.new()
+	tabs.add_theme_constant_override("separation", 18)
+	box.add_child(tabs)
+	for i in TABS.size():
+		var b := Button.new()
+		b.flat = true
+		b.focus_mode = Control.FOCUS_NONE
+		b.add_theme_font_size_override("font_size", 20)
+		b.pressed.connect(_set_inventory_tab.bind(i))
+		tabs.add_child(b)
+		tab_buttons.append(b)
+	box.add_child(HSeparator.new())
 
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -700,9 +922,65 @@ func _build_inventory_ui(layer: CanvasLayer) -> void:
 	inventory_list.add_theme_constant_override("separation", 4)
 	scroll.add_child(inventory_list)
 
-	var hint := _label("[I] close", 14, Color("8a7a6a"))
+	var hint := _label("A/D or 1-4 switch tab   |   [I] close", 14, Color("8a7a6a"))
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	box.add_child(hint)
+
+
+func _build_accusation_ui(layer: CanvasLayer) -> void:
+	accuse_panel = PanelContainer.new()
+	accuse_panel.anchor_left = 0.5
+	accuse_panel.anchor_right = 0.5
+	accuse_panel.anchor_top = 0.5
+	accuse_panel.anchor_bottom = 0.5
+	accuse_panel.offset_left = -470
+	accuse_panel.offset_right = 470
+	accuse_panel.offset_top = -260
+	accuse_panel.offset_bottom = 260
+	accuse_panel.add_theme_stylebox_override("panel", _panel_style())
+	accuse_panel.visible = false
+	layer.add_child(accuse_panel)
+
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 10)
+	accuse_panel.add_child(box)
+	box.add_child(_label("Accuse", 30, GOLD))
+	box.add_child(_label("Who did it, with what, and why? You only get one chance.", 17, TEXT_COL))
+	box.add_child(HSeparator.new())
+
+	var cols := HBoxContainer.new()
+	cols.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	cols.add_theme_constant_override("separation", 24)
+	box.add_child(cols)
+	for title in ["Suspect", "Weapon", "Motive"]:
+		var col := VBoxContainer.new()
+		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		col.add_theme_constant_override("separation", 6)
+		cols.add_child(col)
+		col.add_child(_label(title, 22, GOLD))
+		var scroll := ScrollContainer.new()
+		scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		col.add_child(scroll)
+		var list := VBoxContainer.new()
+		list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		scroll.add_child(list)
+		accuse_cols.append(list)
+
+	var buttons := HBoxContainer.new()
+	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	buttons.add_theme_constant_override("separation", 30)
+	box.add_child(buttons)
+	var cancel := Button.new()
+	cancel.text = "Not yet"
+	UIStyle.style_button(cancel)
+	cancel.pressed.connect(close_accusation)
+	buttons.add_child(cancel)
+	accuse_button = Button.new()
+	accuse_button.text = "Accuse"
+	UIStyle.style_button(accuse_button)
+	accuse_button.pressed.connect(_on_accuse_pressed)
+	buttons.add_child(accuse_button)
 
 
 func _build_end_ui(layer: CanvasLayer) -> void:

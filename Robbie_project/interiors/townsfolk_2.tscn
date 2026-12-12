@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bp4w4dtjj276v"]
 
 [ext_resource type="Script" uid="uid://c5gdf5xuwdvqi" path="res://interior.gd" id="1_interior"]
-[ext_resource type="PackedScene" path="res://npc.tscn" id="2_npc"]
+[ext_resource type="PackedScene" uid="uid://c66abvlc7xtbb" path="res://npc.tscn" id="2_npc"]
 [ext_resource type="Texture2D" uid="uid://bmovs0neiyrp7" path="res://interiors/barber_tiles.png" id="3_hsuub"]
 [ext_resource type="PackedScene" uid="uid://qgbhqca4jph2" path="res://interiors/furniture.tscn" id="4_7emc8"]
 [ext_resource type="Texture2D" uid="uid://bh4xtuow44jxp" path="res://Medieval Free Pack ( Dev Essentials ).png" id="5_6k37w"]
@@ -36,7 +36,7 @@ building_name = "Townsfolk 1"
 room_tiles = 12
 
 [node name="Barber" parent="." unique_id=652403349 instance=ExtResource("2_npc")]
-position = Vector2(195, 169)
+position = Vector2(189, 214)
 character = "Barber"
 color = Color(0.416, 0.416, 0.478, 1)
 lines = PackedStringArray("Fancy a shave, detective? On the house.", "People talk in the chair. You\'d be amazed what I hear.", "Word is the {victim} had a secret or two.")
@@ -155,6 +155,10 @@ rotation = 1.5707964
 scale = Vector2(0.85527515, 0.5907992)
 region_rect = Rect2(321.26108, 97.29181, 45.668335, 30.97049)
 
+[node name="CollisionShape2D" parent="Table2" index="1" unique_id=1922214076]
+position = Vector2(65.06139, -11.768906)
+shape = SubResource("RectangleShape2D_yt1bg")
+
 [node name="Sprite2D2" type="Sprite2D" parent="Table2" unique_id=91879414]
 position = Vector2(64.85883, -31.261292)
 rotation = 1.5707964
@@ -178,10 +182,6 @@ scale = Vector2(0.8155093, 0.64889824)
 texture = ExtResource("5_6k37w")
 region_enabled = true
 region_rect = Rect2(237.79828, 102.01611, 66.66525, 28.345871)
-
-[node name="CollisionShape2D" parent="Table2" index="4" unique_id=1922214076]
-position = Vector2(65.06139, -11.768906)
-shape = SubResource("RectangleShape2D_yt1bg")
 
 [node name="CollisionShape2D2" type="CollisionShape2D" parent="Table2" unique_id=1228148936]
 position = Vector2(-17.438606, 19.481094)
