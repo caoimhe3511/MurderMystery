@@ -391,6 +391,59 @@ func objective() -> String:
 	return "You have all the clues. Talk to a suspect to accuse them (you need their motive too)."
 
 
+# where the minimap marks, nothing while ur looking for the first 2 clues so u still explore
+func map_targets() -> Array:
+	var out := []
+	if story.is_empty() or game_over or not can_interrogate():
+		return out
+	if unlocked.size() < 2:
+		for who in suspect_names():
+			var asked := false
+			for l in leads:
+				if l.from == who:
+					asked = true
+			if not asked:
+				_add_target(out, who)
+	elif not can_accuse():
+		if not has_clue(story.main.id):
+			_add_target(out, story.main.witness)
+		if not has_clue(story.weapon.id):
+			var b: String = story.weapon.building
+			var place := "the inn" if b == "The Inn" else ("the school house" if b == "School house" else "the %s's" % b)
+			out.append({"building": b, "label": "search " + place})
+	else:
+		for who in suspect_names():
+			_add_target(out, who)
+	return out
+
+
+func _add_target(out: Array, who: String) -> void:
+	for b in homes_of(who):
+		out.append({"building": b, "label": who})
+		return
+
+
+var _homes := {}   # character -> buildings they're in, read off the interior scenes
+
+# which buildings a character stands in
+func homes_of(who: String) -> Array:
+	if _homes.is_empty():
+		var buildings: Dictionary = load("res://village.gd").BUILDINGS
+		for b in buildings:
+			var scene := load(scene_for(b)) as PackedScene
+			if scene == null:
+				continue
+			var st := scene.get_state()
+			for i in st.get_node_count():
+				for j in st.get_node_property_count(i):
+					if st.get_node_property_name(i, j) == "character":
+						var c: String = st.get_node_property_value(i, j)
+						if not _homes.has(c):
+							_homes[c] = []
+						_homes[c].append(b)
+	return _homes.get(who, [])
+
+
 func show_banner(text: String) -> void:
 	banner.text = text
 	var tw := create_tween()
@@ -952,6 +1005,7 @@ func _build_ui() -> void:
 	banner.modulate.a = 0.0
 	layer.add_child(banner)
 
+	layer.add_child(preload("res://minimap.gd").new())
 	_build_inventory_ui(layer)
 	_build_dialogue_ui(layer)
 	_build_accusation_ui(layer)
