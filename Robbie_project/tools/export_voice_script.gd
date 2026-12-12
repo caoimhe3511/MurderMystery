@@ -17,7 +17,7 @@ func _init() -> void:
 		var folder := "story_%d" % story.id
 		for character in story.suspects:
 			var s: Dictionary = story.suspects[character]
-			for key in ["greeting", "op1", "op2", "op3", "farewell", "ending"]:
+			for key in ["greeting", "op1", "op2", "op3", "lead", "farewell", "ending"]:
 				_row(f, folder, story.id, character, key, s[key], victim)
 				count += 1
 		for character in story.others:

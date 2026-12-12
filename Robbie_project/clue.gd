@@ -2,6 +2,7 @@ extends Node2D
 ## A clue in a room. Interiors spawn these from the current story (see Game.clues_for()).
 ## - Decoy items lie on the floor: walk up and press E to pick them up.
 ## - The real weapon is hidden in a searchable "spot" (cold store, tip jar...): press E to search it.
+## Each clue plays its minigame first (see Game.play_minigame / minigames/README.md).
 ## Picked-up clues go into the inventory (I to open it).
 
 const LightUtil := preload("res://light_util.gd")
@@ -60,6 +61,10 @@ func interact(_player_pos: Vector2) -> void:
 	if searchable and is_searched():
 		Game.start_dialogue("Detective", PackedStringArray(["Nothing else in the %s." % item.spot.to_lower()]))
 		return
+	Game.play_minigame(item, _on_found)
+
+
+func _on_found() -> void:
 	Game.add_clue(item)
 	var lines := PackedStringArray()
 	if searchable:

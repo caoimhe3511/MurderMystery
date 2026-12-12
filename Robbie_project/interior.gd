@@ -96,32 +96,184 @@ func _ready() -> void:
 		_add_box(Rect2(Vector2(_mat_tile(i)), Vector2.ONE), area)
 		area.body_entered.connect(_on_exit_entered.bind(i))
 
-	_spawn_clues()
+	var door := clampi(Game.door_index, 0, maxi(doors.size() - 1, 0))
+	var spawn_pos := Vector2(n, n) * T * 0.5
+	if not doors.is_empty():
+		spawn_pos = (Vector2(_spawn_tile(door)) + Vector2(0.5, 0.5)) * T
+	# Clues are placed from the first door, so they're in the same place whichever door you use.
+	var first_door := spawn_pos if doors.is_empty() else (Vector2(_spawn_tile(0)) + Vector2(0.5, 0.5)) * T
+	_spawn_clues(first_door)
 
 	player = PlayerScript.new()
 	player.name = "Detective"
 	add_child(player)
 	player.clear_camera_limits()
-	var door := clampi(Game.door_index, 0, maxi(doors.size() - 1, 0))
-	if doors.is_empty():
-		player.teleport(Vector2(n, n) * T * 0.5)
-	else:
-		player.teleport((Vector2(_spawn_tile(door)) + Vector2(0.5, 0.5)) * T)
+	player.teleport(spawn_pos)
 
 
-## Places this building's clues (from the current story) in the room corners.
-func _spawn_clues() -> void:
-	var n := room_tiles
-	var slots := [Vector2i(3, n - 4), Vector2i(n - 4, n - 4), Vector2i(3, 4), Vector2i(n - 4, 4)]
-	var i := 0
+## Places this building's clues (from the current story) on floor the player can walk to.
+## To choose spots yourself, add Marker2D nodes named "ClueSpot1", "ClueSpot2"... to the room;
+## they are used first (the real weapon's hiding spot goes on ClueSpot1).
+## Spots are worked out for every clue in the room (even ones not unlocked yet) so each clue
+## always lands in the same place. Locked clues appear later via refresh_clues().
+var _clue_spots := {}   # clue id -> position
+
+
+func _spawn_clues(spawn_pos: Vector2) -> void:
+	var clues := Game.clues_for(building_name)
+	if clues.is_empty():
+		return
+	var spots := _find_clue_spots(clues.size(), spawn_pos)
+	for i in clues.size():
+		_clue_spots[clues[i].item.id] = spots[i]
+	refresh_clues()
+
+
+## Adds any clue that has become available (Game calls this when you get a lead).
+func refresh_clues() -> void:
 	for c in Game.clues_for(building_name):
+		var id: String = c.item.id
+		if not c.available or not _clue_spots.has(id) or has_node("Clue_%s" % id):
+			continue
 		var clue := ClueScript.new()
 		clue.item = c.item
 		clue.searchable = c.searchable
-		clue.name = "Clue_%s" % c.item.id
-		clue.position = (Vector2(slots[i % slots.size()]) + Vector2(0.5, 0.5)) * T
+		clue.name = "Clue_%s" % id
+		clue.position = _clue_spots[id]
 		add_child(clue)
-		i += 1
+
+
+const CLUE_CELL := 24.0       # search grid (half a tile)
+const CLEARANCE := 20.0       # free space needed around a clue (player radius is 16)
+const CLUE_GAP := 110.0       # keep clues apart so their prompts don't overlap
+
+
+func _find_clue_spots(count: int, spawn_pos: Vector2) -> Array:
+	var spots := []
+	var markers := []
+	for child in get_children():
+		if child is Marker2D and child.name.begins_with("ClueSpot"):
+			markers.append(child)
+	markers.sort_custom(func(a, b): return a.name.naturalnocasecmp_to(b.name) < 0)
+	for m in markers:
+		spots.append(m.position)
+	if spots.size() >= count:
+		return spots.slice(0, count)
+
+	var blockers := _collect_blockers()
+	var npcs := []
+	for child in get_children():
+		if child.has_method("get_prompt"):
+			npcs.append(child.position)
+	var avoid := [spawn_pos]
+	for i in _doors().size():
+		avoid.append((Vector2(_mat_tile(i)) + Vector2(0.5, 0.5)) * T)
+
+	# Free cells inside the walls.
+	var lo := T + CLEARANCE
+	var hi := room_tiles * T - T - CLEARANCE
+	var cells := int((hi - lo) / CLUE_CELL) + 1
+	var free := {}
+	for gx in cells:
+		for gy in cells:
+			var cell := Vector2i(gx, gy)
+			if not _blocked(Vector2(lo, lo) + Vector2(cell) * CLUE_CELL, CLEARANCE, blockers):
+				free[cell] = true
+
+	# Flood fill from the door so we only use floor the player can actually reach.
+	var start := Vector2i(((spawn_pos - Vector2(lo, lo)) / CLUE_CELL).round())
+	var best := Vector2i(-1, -1)
+	for cell in free:
+		if best.x < 0 or Vector2(cell).distance_to(Vector2(start)) < Vector2(best).distance_to(Vector2(start)):
+			best = cell
+	var reachable := {}
+	var queue := [best] if best.x >= 0 else []
+	while not queue.is_empty():
+		var cell: Vector2i = queue.pop_back()
+		if reachable.has(cell) or not free.has(cell):
+			continue
+		reachable[cell] = true
+		for d in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			queue.append(cell + d)
+
+	# Candidates: reachable, not on top of the door or an NPC. Prefer spots next to furniture.
+	var candidates := []
+	for cell in reachable:
+		var p: Vector2 = Vector2(lo, lo) + Vector2(cell) * CLUE_CELL
+		if _near_any(p, avoid, T * 1.8) or _near_any(p, npcs, 90.0):
+			continue
+		var score := 1.0 if _blocked(p, CLEARANCE + CLUE_CELL, blockers) else 0.0
+		candidates.append([p, score])
+	# Fixed order so clues land in the same place every time you enter.
+	candidates.sort_custom(func(a, b): return a[0].y < b[0].y or (a[0].y == b[0].y and a[0].x < b[0].x))
+
+	while spots.size() < count and not candidates.is_empty():
+		# Pick the spot furthest from the door and the other clues (next to furniture wins ties).
+		var pick := 0
+		var pick_val := -INF
+		for i in candidates.size():
+			var p: Vector2 = candidates[i][0]
+			var d := INF
+			for q in spots + avoid:
+				d = minf(d, p.distance_to(q))
+			var val: float = minf(d, CLUE_GAP * 2.0) + candidates[i][1] * CLUE_GAP
+			if val > pick_val:
+				pick_val = val
+				pick = i
+		spots.append(candidates[pick][0])
+		candidates.remove_at(pick)
+
+	while spots.size() < count:   # room is completely full: fall back to the door
+		push_warning("%s: no free floor for a clue - add ClueSpot markers" % building_name)
+		spots.append(spawn_pos)
+	return spots
+
+
+func _near_any(p: Vector2, points: Array, dist: float) -> bool:
+	for q in points:
+		if p.distance_to(q) < dist:
+			return true
+	return false
+
+
+## Every solid collision shape in the room (furniture, NPCs), as polygons / circles in room space.
+func _collect_blockers() -> Array:
+	var out := []
+	var stack: Array = get_children()
+	while not stack.is_empty():
+		var node: Node = stack.pop_back()
+		if node is Area2D or node.name == "Walls":
+			continue
+		stack.append_array(node.get_children())
+		if not (node is CollisionShape2D) or node.disabled or node.shape == null:
+			continue
+		if not (node.get_parent() is PhysicsBody2D):
+			continue
+		var xf: Transform2D = global_transform.affine_inverse() * node.global_transform
+		var shape: Shape2D = node.shape
+		if shape is CircleShape2D:
+			out.append({"circle": xf.origin, "r": shape.radius * xf.get_scale().abs().x})
+		else:
+			var r: Rect2 = shape.get_rect()
+			out.append({"poly": xf * PackedVector2Array([r.position, Vector2(r.end.x, r.position.y),
+				r.end, Vector2(r.position.x, r.end.y)])})
+	return out
+
+
+func _blocked(p: Vector2, radius: float, blockers: Array) -> bool:
+	for b in blockers:
+		if b.has("circle"):
+			if p.distance_to(b.circle) < b.r + radius:
+				return true
+			continue
+		var poly: PackedVector2Array = b.poly
+		if Geometry2D.is_point_in_polygon(p, poly):
+			return true
+		for i in poly.size():
+			var c := Geometry2D.get_closest_point_to_segment(p, poly[i], poly[(i + 1) % poly.size()])
+			if c.distance_to(p) < radius:
+				return true
+	return false
 
 
 func _add_box(tile_rect: Rect2, parent: Node) -> void:

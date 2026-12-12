@@ -1,12 +1,21 @@
 extends Node
 ## Autoload "Game": picks a story when the game boots, remembers which door you used,
-## handles the fade-to-black scene changes, dialogue (with voice lines), the clue inventory
-## and accusing a suspect.
+## handles the fade-to-black scene changes, dialogue (with voice lines), the clue inventory,
+## clue minigames and accusing a suspect.
+##
+## Pacing of a case:  clue, clue  ->  interrogate  ->  clue, clue  ->  accuse
+##   1. Find the 2 decoy items somewhere in the village. Suspects won't talk until you have both.
+##   2. Question the suspects. Asking "Who do you think did it?" also gets you their lead:
+##      one innocent points to the main clue in the victim's house, the other to the murder weapon,
+##      and the killer gives a false lead.
+##   3. Each lead makes its clue appear. Find both.
+##   4. With all 4 clues you can accuse a suspect.
 
 const Stories := preload("res://stories.gd")
 const VILLAGE_SCENE := "res://main.tscn"
 const VOICE_DIR := "res://voices"
 const VOICE_EXTS := ["ogg", "wav", "mp3"]
+const MINIGAME_DIR := "res://minigames"
 
 ## Set to 1-9 to always play that story (handy for testing). 0 = random.
 const FORCE_STORY := 0
@@ -27,6 +36,10 @@ var _intro_pending := false
 # Inventory: clue item dictionaries (see stories.gd), in the order found.
 var inventory: Array = []
 var inventory_open := false
+var unlocked := {}        # "main" / "weapon" -> true once a suspect has given that lead
+var leads: Array = []     # [{"from": suspect, "text": String, "building": String}]
+var in_minigame := false
+var minigame_layer: CanvasLayer
 
 var fade: ColorRect
 var hud: Label
@@ -83,6 +96,8 @@ func new_game() -> void:
 	story = Stories.STORIES[FORCE_STORY - 1] if FORCE_STORY > 0 else stories.pick_random()
 	victim = story.victim
 	inventory.clear()
+	unlocked.clear()
+	leads.clear()
 	game_over = false
 	inventory_open = false
 	end_panel.visible = false
@@ -96,17 +111,38 @@ func suspect_names() -> Array:
 	return [] if story.is_empty() else story.suspects.keys()
 
 
-## Clues to place in a building: [{"item": Dictionary, "searchable": bool}]
+## Every clue in a building, unlocked or not: [{"item": Dictionary, "searchable": bool, "available": bool}]
+## Decoys are always there. The main clue and the weapon only appear once a suspect has pointed you to them.
 func clues_for(building_name: String) -> Array:
 	var out := []
 	if story.is_empty():
 		return out
 	if story.weapon.building == building_name:
-		out.append({"item": story.weapon, "searchable": true})
+		out.append({"item": story.weapon, "searchable": true, "available": unlocked.has("weapon")})
+	if story.main.building == building_name:
+		out.append({"item": story.main, "searchable": true, "available": unlocked.has("main")})
 	for d in story.decoys:
 		if d.building == building_name:
-			out.append({"item": d, "searchable": false})
+			out.append({"item": d, "searchable": false, "available": true})
 	return out
+
+
+func decoys_found() -> int:
+	var n := 0
+	for d in story.decoys:
+		if has_clue(d.id):
+			n += 1
+	return n
+
+
+## Step 2 starts once both decoys are found.
+func can_interrogate() -> bool:
+	return decoys_found() >= story.decoys.size()
+
+
+## Step 4: every clue found.
+func can_accuse() -> bool:
+	return can_interrogate() and has_clue(story.main.id) and has_clue(story.weapon.id)
 
 
 func has_clue(id: String) -> bool:
@@ -121,6 +157,33 @@ func add_clue(item: Dictionary) -> void:
 		inventory.append(item)
 	update_hud()
 	_refresh_inventory()
+
+
+# ---------- minigames ----------
+
+## Plays the minigame for a clue, then calls on_success if the player wins.
+## The scene is res://minigames/<clue id>.tscn (or the clue's "minigame" path in stories.gd).
+## No scene yet = the clue is just given to you. See minigames/README.md.
+func play_minigame(item: Dictionary, on_success: Callable) -> void:
+	var path: String = item.get("minigame", "%s/%s.tscn" % [MINIGAME_DIR, item.id])
+	if not ResourceLoader.exists(path):
+		on_success.call()
+		return
+	var game: Node = load(path).instantiate()
+	if "clue" in game:
+		game.clue = item
+	game.process_mode = Node.PROCESS_MODE_PAUSABLE
+	in_minigame = true
+	_update_prompt()
+	minigame_layer.add_child(game)
+	var won: bool = await game.finished
+	game.queue_free()
+	in_minigame = false
+	_update_prompt()
+	if won:
+		on_success.call()
+	else:
+		say("Detective", [{"text": "No luck. I'll have to try that again."}])
 
 
 # ---------- scene changes ----------
@@ -169,15 +232,26 @@ func _change_scene(path: String, title: String) -> void:
 		say("Case File", [
 			{"text": story.intro},
 			{"text": "Suspects: %s." % ", ".join(suspect_names())},
-			{"text": "Question the village, find the murder weapon, then accuse the killer. Press I to look at your clues."},
+			{"text": "Search the village for clues first. Then question the suspects and follow their leads. Press I to see your clues and leads."},
 		])
 
 
 func update_hud() -> void:
 	if story.is_empty():
 		return
-	hud.text = "The %s is dead. Find out who did it.\nSuspects: %s\nWASD move  |  mouse aims torch  |  F torch  |  E interact  |  I clues (%d)\n%s" % [
-		victim.to_lower(), ", ".join(suspect_names()), inventory.size(), location]
+	hud.text = "The %s is dead. Find out who did it.\nSuspects: %s\n> %s\nWASD move  |  mouse aims torch  |  F torch  |  E interact  |  I clues (%d)\n%s" % [
+		victim.to_lower(), ", ".join(suspect_names()), objective(), inventory.size(), location]
+
+
+## What the player should do next (shown in the HUD).
+func objective() -> String:
+	if not can_interrogate():
+		return "Search the village for clues (%d/%d)" % [decoys_found(), story.decoys.size()]
+	if unlocked.size() < 2:
+		return "Question the suspects - ask who they think did it (leads %d/2)" % unlocked.size()
+	if not can_accuse():
+		return "Follow your leads (clues %d/4)" % inventory.size()
+	return "You have all the clues. Talk to a suspect to accuse them."
 
 
 func show_banner(text: String) -> void:
@@ -207,6 +281,10 @@ func _line(character: String, key: String, text: String) -> Dictionary:
 func talk_to(character: String, fallback_lines: PackedStringArray) -> void:
 	if story.suspects.has(character):
 		var s: Dictionary = story.suspects[character]
+		if not can_interrogate():
+			say(character, [_line(character, "greeting", s.greeting),
+				{"text": "(I should find some clues before I question the suspects.)", "speaker": "Detective"}])
+			return
 		say(character, [_line(character, "greeting", s.greeting)], _suspect_menu.bind(character))
 	elif story.others.has(character):
 		say(character, [_line(character, "line", story.others[character])])
@@ -218,20 +296,48 @@ func _suspect_menu(character: String) -> void:
 	var options := []
 	for q in Stories.QUESTIONS:
 		options.append(q)
-	options.append("I'm accusing you of murder.")
+	if can_accuse():
+		options.append("I'm accusing you of murder.")
 	options.append("Goodbye.")
-	choose(character, "What do you want to ask?", options, _on_suspect_choice.bind(character))
+	choose(character, "What do you want to ask?", options, _on_suspect_choice.bind(character, can_accuse()))
 
 
-func _on_suspect_choice(i: int, character: String) -> void:
+func _on_suspect_choice(i: int, character: String, accuse_shown: bool) -> void:
 	var s: Dictionary = story.suspects[character]
-	if i < 3:
+	if i == 2:
+		# "Who do you think did it?" -> their opinion, then their lead.
+		say(character, [_line(character, "op3", s.op3), _line(character, "lead", s.lead)],
+			_got_lead.bind(character))
+	elif i < 3:
 		var key := "op%d" % (i + 1)
 		say(character, [_line(character, key, s[key])], _suspect_menu.bind(character))
-	elif i == 3:
+	elif i == 3 and accuse_shown:
 		_accuse(character)
 	else:
 		say(character, [_line(character, "farewell", s.farewell)])
+
+
+func _got_lead(character: String) -> void:
+	var s: Dictionary = story.suspects[character]
+	var known := false
+	for l in leads:
+		if l.from == character:
+			known = true
+	if not known:
+		var target: String = s.lead_to
+		var where := ""
+		if target != "":
+			unlocked[target] = true
+			where = story[target].building
+		leads.append({"from": character, "text": s.lead, "building": where})
+		show_banner("New lead")
+		update_hud()
+		_refresh_inventory()
+		# If the clue is in the room you're standing in, make it appear now.
+		var scene := get_tree().current_scene
+		if scene and scene.has_method("refresh_clues"):
+			scene.refresh_clues()
+	_suspect_menu(character)
 
 
 func _accuse(character: String) -> void:
@@ -239,18 +345,23 @@ func _accuse(character: String) -> void:
 		say("Detective", [{"text": "I can't accuse anyone without evidence. I need to find the murder weapon first."}],
 			_suspect_menu.bind(character))
 		return
-	var options := []
+	var weapons := []
 	for it in inventory:
+		if it.get("kind", "weapon") == "weapon":
+			weapons.append(it)
+	var options := []
+	for it in weapons:
 		options.append(it.name)
 	options.append("Never mind.")
-	choose("Detective", "Which weapon did the %s use?" % character.to_lower(), options, _on_weapon_choice.bind(character))
+	choose("Detective", "Which weapon did the %s use?" % character.to_lower(), options,
+		_on_weapon_choice.bind(character, weapons))
 
 
-func _on_weapon_choice(i: int, character: String) -> void:
-	if i >= inventory.size():
+func _on_weapon_choice(i: int, character: String, weapons: Array) -> void:
+	if i >= weapons.size():
 		_suspect_menu(character)
 		return
-	var item: Dictionary = inventory[i]
+	var item: Dictionary = weapons[i]
 	var solved: bool = character == story.killer and item.id == story.weapon.id
 	var line: Dictionary
 	if character != story.killer or solved:
@@ -287,7 +398,7 @@ func clear_nearby(node: Node) -> void:
 
 func _update_prompt() -> void:
 	var show_prompt := nearby != null and is_instance_valid(nearby) and not in_dialogue and not busy \
-		and not inventory_open and not game_over
+		and not inventory_open and not game_over and not in_minigame
 	talk_prompt.visible = show_prompt
 	if show_prompt:
 		talk_prompt.text = nearby.get_prompt()
@@ -296,6 +407,8 @@ func _update_prompt() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventKey and event.pressed and not event.echo):
 		return
+	if in_minigame:
+		return   # the minigame handles its own input
 	var key: Key = event.physical_keycode
 	var handled := true
 	if game_over and not in_dialogue:
@@ -344,7 +457,8 @@ func say(speaker: String, entries: Array, then := Callable()) -> void:
 	dialogue_lines = []
 	for e in entries:
 		var text: String = e.text
-		dialogue_lines.append({"text": text.replace("{victim}", victim.to_lower()), "voice": e.get("voice", "")})
+		dialogue_lines.append({"text": text.replace("{victim}", victim.to_lower()), "voice": e.get("voice", ""),
+			"speaker": e.get("speaker", speaker)})
 	dialogue_index = 0
 	dialogue_then = then
 	in_dialogue = true
@@ -366,6 +480,7 @@ func start_dialogue(speaker: String, lines: PackedStringArray) -> void:
 func _show_line() -> void:
 	var entry: Dictionary = dialogue_lines[dialogue_index]
 	var line: String = entry.text
+	dialogue_name.text = entry.speaker
 	dialogue_text.text = line
 	dialogue_text.visible_ratio = 0.0
 	if typing:
@@ -472,13 +587,26 @@ func _refresh_inventory() -> void:
 	for c in inventory_list.get_children():
 		inventory_list.remove_child(c)
 		c.queue_free()
+	if story.is_empty():
+		return
+	inventory_list.add_child(_label("> " + objective(), 18, TEXT_COL))
+	inventory_list.add_child(_label("Clues  %d/4" % inventory.size(), 24, GOLD))
 	if inventory.is_empty():
-		inventory_list.add_child(_label("No clues yet. Search the crime scene and the village.", 18, TEXT_COL))
+		inventory_list.add_child(_label("No clues yet. Search the buildings around the village.", 17, TEXT_COL))
 	for it in inventory:
-		inventory_list.add_child(_label(it.name, 21, GOLD))
+		inventory_list.add_child(_label(it.name, 20, GOLD))
 		var desc := _label(it.desc, 17, TEXT_COL)
 		desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		inventory_list.add_child(desc)
+	if can_interrogate():
+		inventory_list.add_child(_label("Leads", 24, GOLD))
+		if leads.is_empty():
+			inventory_list.add_child(_label("Ask the suspects who they think did it.", 17, TEXT_COL))
+		for l in leads:
+			var text := "%s: %s" % [l.from, l.text]
+			var lead := _label(text, 17, TEXT_COL)
+			lead.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			inventory_list.add_child(lead)
 
 
 # ---------- UI ----------
@@ -530,6 +658,11 @@ func _build_ui() -> void:
 	_build_dialogue_ui(layer)
 	_build_end_ui(layer)
 
+	# Minigames are drawn on top of the game UI.
+	minigame_layer = CanvasLayer.new()
+	minigame_layer.layer = 101
+	add_child(minigame_layer)
+
 	# Starts black so the game opens straight into the victim's house.
 	fade = ColorRect.new()
 	fade.color = Color.BLACK
@@ -556,7 +689,7 @@ func _build_inventory_ui(layer: CanvasLayer) -> void:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 10)
 	inventory_panel.add_child(box)
-	box.add_child(_label("Clues", 28, GOLD))
+	box.add_child(_label("Case notes", 28, GOLD))
 
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL

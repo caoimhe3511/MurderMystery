@@ -17,6 +17,7 @@ voices/story_<number>/<character>_<line>.ogg
   - `op1` – answer to "What was your business with the victim?"
   - `op2` – answer to "Where were you last night?"
   - `op3` – answer to "Who do you think did it?"
+  - `lead` – said straight after `op3`: where the suspect tells you to look next
   - `farewell` – when you say goodbye
   - `ending` – when you accuse them
   - `line` – the single line a non-suspect villager says in that story
