@@ -1,11 +1,8 @@
 @tool
 extends StaticBody2D
-## A standing NPC. Walk up to them and press E to talk.
-## Add one to any scene: drag npc.tscn into the room, then set character, colour and lines in the Inspector.
-## The current story (stories.gd) decides what story characters say; "lines" is only used
-## for characters the story doesn't mention.
-## In lines, {victim} is replaced with the victim's name (e.g. "the {victim}" -> "the blacksmith").
-## If this character is the victim, they don't appear.
+# npc, drag npc.tscn into a room n set the name colour n lines, press E to talk
+# story decides what story characters say, lines is just for everyone else
+# {victim} gets swapped for the victims name, victim npc doesnt spawn
 
 @export var character := "Villager":
 	set(v):

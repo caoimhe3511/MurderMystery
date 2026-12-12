@@ -1,8 +1,5 @@
 @tool
 extends Node2D
-## Builds the murder mystery village from the layout data below.
-## Coordinates come from the hand-drawn map (map pixels) and are multiplied by S.
-## Edit BUILDINGS / DOORS / PATHS here. Each building interior is its own scene in res://interiors/.
 
 signal entered_building(building_name: String)
 signal left_building(building_name: String)
@@ -10,8 +7,8 @@ signal left_building(building_name: String)
 const LightUtil := preload("res://light_util.gd")
 const PlayerScript := preload("res://player.gd")
 
-const S := 4.0                       # world scale - bump this to make the whole village bigger
-const PATH_W := 30.0                 # path width in map pixels
+const S := 4.0                       # world scale 
+const PATH_W := 30.0               
 const DARKNESS := Color(0.07, 0.08, 0.10)
 
 const GRASS := Color("1a2e1a")
@@ -61,8 +58,8 @@ const PATH_STONES := [
 	preload("res://village_art/path_stone_a.png"),
 	preload("res://village_art/path_stone_b.png"),
 ]
-const RUT := Color("665040")         # cart ruts - set to PATH_COLOR to hide them
-const SHOW_PATH_STONES := false     # true = stepping stones down the middle of paths
+const RUT := Color("665040")         # cart ruts 
+const SHOW_PATH_STONES := false     
 const PLAZA_RING := Color("57514c")
 const COBBLE_TINT := Color(0.72, 0.72, 0.78)
 const KERB := Color("6a6460")
@@ -129,7 +126,7 @@ const BUILDINGS := {
 	"Townsfolk 2": Rect2(1329, 630, 186, 130),
 }
 
-## Doors: [point on the building edge, direction facing out]. Each door gets an exit mat on the same side inside.
+# doors: [spot on the wall, direction out], each one gets an exit mat inside
 const DOORS := {
 	"School house": [[Vector2(410, 160), Vector2.RIGHT]],
 	"Leatherworker": [[Vector2(705, 187), Vector2.DOWN]],
@@ -145,21 +142,21 @@ const DOORS := {
 }
 
 const PATHS := [
-	[Vector2(410, 160), Vector2(480, 210), Vector2(600, 270), Vector2(625, 290)],   # School house
-	[Vector2(416, 297), Vector2(625, 297)],                                           # Landlord
-	[Vector2(705, 187), Vector2(705, 245)],                                           # Leatherworker
-	[Vector2(1020, 188), Vector2(1028, 245)],                                         # Doctor
-	[Vector2(1252, 130), Vector2(1225, 130), Vector2(1240, 258), Vector2(1258, 258)], # Blacksmith -> Lumberer
-	[Vector2(1225, 130), Vector2(1160, 150), Vector2(1150, 245)],                     # Blacksmith -> square
-	[Vector2(1258, 258), Vector2(1190, 258)],                                         # Lumberer
-	[Vector2(1275, 395), Vector2(1190, 395)],                                         # Baker
-	[Vector2(1296, 550), Vector2(1190, 550)],                                         # Townsfolk 1
-	[Vector2(1329, 695), Vector2(1190, 695)],                                         # Townsfolk 2
-	[Vector2(441, 420), Vector2(610, 415)],                                           # Butcher
-	[Vector2(530, 418), Vector2(538, 494)],                                           # Butcher -> Inn
-	[Vector2(603, 628), Vector2(625, 628)],                                           # Inn front door
+	[Vector2(410, 160), Vector2(480, 210), Vector2(600, 270), Vector2(625, 290)],   
+	[Vector2(416, 297), Vector2(625, 297)],                                           
+	[Vector2(705, 187), Vector2(705, 245)],                                           
+	[Vector2(1020, 188), Vector2(1028, 245)],                                        
+	[Vector2(1252, 130), Vector2(1225, 130), Vector2(1240, 258), Vector2(1258, 258)], 
+	[Vector2(1225, 130), Vector2(1160, 150), Vector2(1150, 245)],                   
+	[Vector2(1258, 258), Vector2(1190, 258)],                                         
+	[Vector2(1275, 395), Vector2(1190, 395)],                                         
+	[Vector2(1296, 550), Vector2(1190, 550)],                                       
+	[Vector2(1329, 695), Vector2(1190, 695)],                                         
+	[Vector2(441, 420), Vector2(610, 415)],                                           
+	[Vector2(530, 418), Vector2(538, 494)],                                           
+	[Vector2(603, 628), Vector2(625, 628)],                                          
 	[Vector2(228, 650), Vector2(170, 675), Vector2(85, 700), Vector2(120, 770),
-		Vector2(420, 800), Vector2(760, 820), Vector2(860, 770), Vector2(860, 725)],   # Inn back path
+		Vector2(420, 800), Vector2(760, 820), Vector2(860, 770), Vector2(860, 725)],   
 ]
 
 const LAMPS := [Vector2(645, 265), Vector2(1169, 265), Vector2(645, 703), Vector2(1169, 703)]
@@ -168,8 +165,8 @@ var trees: Array[Vector2] = []
 var flowers: Array[Vector2] = []
 var rocks: Array[Vector2] = []
 var objects: Node2D
-var ysort: Node2D             # trees, lamps, signs and the player - sorted by height so you walk behind/in front
-var use_sprites := false      # true while playing: trees/lamps/signs become real nodes instead of drawings
+var ysort: Node2D             # trees, lamps, signs and the player layering
+var use_sprites := false      
 var player
 
 
@@ -179,7 +176,7 @@ func _ready() -> void:
 	_compute_trees()
 	queue_redraw()
 
-	# Buildings, trees and lamp posts are drawn on light layer 2 so they are lit but don't shadow themselves.
+	
 	objects = Node2D.new()
 	objects.name = "Objects"
 	objects.light_mask = 2
@@ -191,7 +188,7 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
 
-	# First launch: go straight into the victim's house.
+	# starts you in the victims house
 	if Game.victim == "":
 		Game.new_game.call_deferred()
 		return
@@ -216,8 +213,7 @@ func _ready() -> void:
 	_build_door_lights()
 	_spawn_player()
 
-
-# ---------- layout helpers ----------
+# Helpers
 
 func _sr(r: Rect2) -> Rect2:
 	return Rect2(r.position * S, r.size * S)
@@ -267,9 +263,9 @@ func _tree_ok(p: Vector2) -> bool:
 	return true
 
 
-# ---------- drawing ----------
+#Drawing
 
-## Draws a texture repeated over a rect, at PX scale.
+## Draws a texture repeated
 func _draw_tiled(ci: CanvasItem, tex: Texture2D, r: Rect2, tint := Color.WHITE) -> void:
 	ci.draw_set_transform(r.position, 0.0, Vector2(PX, PX))
 	ci.draw_texture_rect(tex, Rect2(Vector2.ZERO, r.size / PX), true, tint)
@@ -291,7 +287,7 @@ func _sign_tex(kind: String) -> Texture2D:
 	return _sign_cache[kind]
 
 
-## Ground layer: grass, paths, square, fountain. Shadows fall on this.
+# ground layer, grass paths square n fountain
 func _draw() -> void:
 	_draw_tiled(self, GRASS_TEX, _sr(MAP))
 
@@ -366,7 +362,7 @@ func _draw() -> void:
 		_draw_sprite(self, ROCK_TEX, r2 * S, 1.0)
 
 
-## Object layer: buildings, doors, signs, trees, lamp posts.
+# objects layer, buildings doors signs trees lamps
 func _draw_objects() -> void:
 	for building_name in BUILDINGS:
 		var r := _sr(BUILDINGS[building_name])
@@ -397,7 +393,7 @@ func _draw_objects() -> void:
 			objects.draw_rect(door_r.grow(-1.5 * S), DOOR.lightened(0.12), false, 1.0 * S)
 			objects.draw_circle(door_r.get_center() + dir.orthogonal() * size.length() * 0.3 * S, 1.2 * S, Color("d4b058"))
 
-		# hanging sign beside the first door (a real node while playing)
+		# hanging sign beside the first door 
 		var sign_tex := _building_sign(building_name)
 		if sign_tex and not use_sprites:
 			_draw_sprite(objects, sign_tex, _sign_foot(building_name), 2.6)
@@ -480,7 +476,7 @@ func _build_ysprites() -> void:
 			_add_circle(foot - Vector2(0, 2 * S), 5 * S, posts)
 
 
-# ---------- collisions & lights ----------
+# collisions n lights
 
 func _add_box(r: Rect2, parent: Node) -> void:
 	var shape := RectangleShape2D.new()
@@ -600,7 +596,7 @@ func _build_door_lights() -> void:
 			add_child(light)
 
 
-# ---------- player & doors ----------
+# player n doors
 
 func _spawn_player() -> void:
 	player = PlayerScript.new()
@@ -613,7 +609,7 @@ func _spawn_player() -> void:
 
 	var pos := (FOUNTAIN + Vector2(0, FOUNTAIN_OUTER + 30)) * S
 	if Game.just_exited and DOORS.has(Game.building):
-		# Come back out of the door you went in through.
+		# come back out the door u went in
 		var door: Array = DOORS[Game.building][Game.door_index]
 		pos = (door[0] + door[1] * 30.0) * S
 	player.teleport(pos)

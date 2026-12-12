@@ -1,9 +1,6 @@
 extends SceneTree
-## Writes res://voices/voice_script.csv: every voice line in every story, with the file name
-## the game looks for. Hand this to whoever records the voices.
-##
-## Run from the project folder:
-##   Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/export_voice_script.gd
+# dumps every voice line into voices/voice_script.csv for whoever records them
+# run: Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/export_voice_script.gd
 
 const Stories := preload("res://stories.gd")
 

@@ -1,10 +1,9 @@
 extends Control
-## Example clue minigame: press E five times to find the clue, Esc to give up.
-## Copy this as a starting point. The only requirement is the "finished" signal.
+# example minigame, press E 5 times to win, esc to give up
 
 signal finished(won: bool)
 
-var clue: Dictionary = {}   # filled in by the game
+var clue: Dictionary = {}   # game fills this in
 var presses := 0
 var label: Label
 

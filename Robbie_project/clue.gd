@@ -1,9 +1,5 @@
 extends Node2D
-## A clue in a room. Interiors spawn these from the current story (see Game.clues_for()).
-## - Decoy items lie on the floor: walk up and press E to pick them up.
-## - The real weapon is hidden in a searchable "spot" (cold store, tip jar...): press E to search it.
-## Each clue plays its minigame first (see Game.play_minigame / minigames/README.md).
-## Picked-up clues go into the inventory (I to open it).
+# clue pickups, interiors spawn these from the story
 
 const LightUtil := preload("res://light_util.gd")
 const RANGE := 60.0
@@ -11,6 +7,7 @@ const RANGE := 60.0
 var item: Dictionary = {}   
 var searchable := false        
 var tex: Texture2D = null       
+var glint: PointLight2D
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -24,13 +21,20 @@ func _ready() -> void:
 	area.body_entered.connect(_on_body_entered)
 	area.body_exited.connect(_on_body_exited)
 
-	# A faint glint so clues can be spotted in the dark.
-	var glint := PointLight2D.new()
+	# lil glow so u can actually spot it in the dark
+	glint = PointLight2D.new()
 	glint.texture = LightUtil.radial_texture()
 	glint.texture_scale = 0.5
 	glint.energy = 0.6
 	glint.color = Color(1.0, 0.9, 0.6)
 	add_child(glint)
+	# slow pulse so it catches ur eye, searched spots dont glow
+	if is_searched():
+		glint.enabled = false
+	else:
+		var pulse := create_tween().set_loops().set_trans(Tween.TRANS_SINE)
+		pulse.tween_property(glint, "energy", 1.0, 0.9)
+		pulse.tween_property(glint, "energy", 0.3, 0.9)
 
 	if is_searched() and not searchable:
 		queue_free()
@@ -73,6 +77,7 @@ func _on_found() -> void:
 	lines.append("Found: %s. %s" % [item.name, item.desc])
 	Game.start_dialogue("Clue found", lines)
 	if searchable:
+		glint.enabled = false
 		queue_redraw()
 	else:
 		Game.clear_nearby(self)

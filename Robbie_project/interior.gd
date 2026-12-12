@@ -1,8 +1,6 @@
 @tool
 extends Node2D
-## A building interior scene. Each building has its own .tscn in res://interiors/
-## using this script - open one and add furniture as child nodes.
-## Exit mats are placed on the same side as the building's door(s) outside.
+# building interiors, each ones got its own tscn in interiors/
 
 const LightUtil := preload("res://light_util.gd")
 const PlayerScript := preload("res://player.gd")
@@ -22,7 +20,7 @@ const MAT := Color("6b2f2a")
 		building_name = v
 		queue_redraw()
 
-## Room is room_tiles x room_tiles (walls included).
+# room size in tiles, walls included
 @export var room_tiles := 14:
 	set(v):
 		room_tiles = maxi(v, 6)
@@ -38,7 +36,7 @@ func _doors() -> Array:
 func _mat_tile(i: int) -> Vector2i:
 	var doors := _doors()
 	var dir: Vector2 = doors[i][1]
-	# Spread out several doors on the same side.
+	# spreads out doors on the same side
 	var same_side := 0
 	for j in i:
 		if doors[j][1] == dir:
@@ -68,7 +66,7 @@ func _ready() -> void:
 	dark.color = DARKNESS
 	add_child(dark)
 
-	# Walls
+	# walls
 	var body := StaticBody2D.new()
 	body.name = "Walls"
 	add_child(body)
@@ -78,7 +76,7 @@ func _ready() -> void:
 	_add_box(Rect2(0, 0, 1, n), body)
 	_add_box(Rect2(n - 1, 0, 1, n), body)
 
-	# Dim light in the middle so the room isn't pitch black.
+	# dim light so the room isnt pitch black
 	var light := PointLight2D.new()
 	light.texture = LightUtil.radial_texture()
 	light.texture_scale = room_tiles * T / 128.0
@@ -87,7 +85,7 @@ func _ready() -> void:
 	light.position = Vector2(n, n) * T * 0.5
 	add_child(light)
 
-	# Exit mats -> back to the village
+	# exit mats, back to the village
 	var doors := _doors()
 	for i in doors.size():
 		var area := Area2D.new()
@@ -100,7 +98,7 @@ func _ready() -> void:
 	var spawn_pos := Vector2(n, n) * T * 0.5
 	if not doors.is_empty():
 		spawn_pos = (Vector2(_spawn_tile(door)) + Vector2(0.5, 0.5)) * T
-	# Clues are placed from the first door, so they're in the same place whichever door you use.
+	# clues placed from the first door so they dont move about
 	var first_door := spawn_pos if doors.is_empty() else (Vector2(_spawn_tile(0)) + Vector2(0.5, 0.5)) * T
 	_spawn_clues(first_door)
 
@@ -111,13 +109,8 @@ func _ready() -> void:
 	player.teleport(spawn_pos)
 
 
-## Places this building's clues (from the current story).
-## Clues go on hand-placed Marker2D nodes in the room:
-##   WeaponSpot - the murder weapon's hiding spot
-##   Decoy1, Decoy2 - the decoy items, in the order they're listed in stories.gd
-## A clue with no marker in this room is put on free floor the player can walk to.
-## Locked clues (main clue / weapon before their lead) appear later via refresh_clues().
-var _clue_spots := {}   # clue id -> position
+# clues go on the hand placed markers (WeaponSpot, Decoy1, Decoy2), no marker = free floor
+var _clue_spots := {}   # clue id -> pos
 
 
 func _spawn_clues(spawn_pos: Vector2) -> void:
@@ -146,7 +139,7 @@ func _spawn_clues(spawn_pos: Vector2) -> void:
 	refresh_clues()
 
 
-## Adds any clue that has become available (Game calls this when you get a lead).
+# spawns clues that just got unlocked
 func refresh_clues() -> void:
 	for c in Game.clues_for(building_name):
 		var id: String = c.item.id
@@ -160,13 +153,12 @@ func refresh_clues() -> void:
 		add_child(clue)
 
 
-const CLUE_CELL := 24.0       # search grid (half a tile)
-const CLEARANCE := 20.0       # free space needed around a clue (player radius is 16)
-const CLUE_GAP := 110.0       # keep clues apart so their prompts don't overlap
+const CLUE_CELL := 24.0       # grid size
+const CLEARANCE := 20.0       # room needed round a clue
+const CLUE_GAP := 110.0       # keeps clues apart
 
 
-## Fallback for clues without a marker: free, reachable floor away from the door, NPCs and
-## the clues already placed ("taken").
+# fallback, finds free floor u can walk to
 func _find_clue_spots(count: int, spawn_pos: Vector2, taken: Array = []) -> Array:
 	var spots := []
 
@@ -179,7 +171,7 @@ func _find_clue_spots(count: int, spawn_pos: Vector2, taken: Array = []) -> Arra
 	for i in _doors().size():
 		avoid.append((Vector2(_mat_tile(i)) + Vector2(0.5, 0.5)) * T)
 
-	# Free cells inside the walls.
+	# free cells
 	var lo := T + CLEARANCE
 	var hi := room_tiles * T - T - CLEARANCE
 	var cells := int((hi - lo) / CLUE_CELL) + 1
@@ -190,7 +182,7 @@ func _find_clue_spots(count: int, spawn_pos: Vector2, taken: Array = []) -> Arra
 			if not _blocked(Vector2(lo, lo) + Vector2(cell) * CLUE_CELL, CLEARANCE, blockers):
 				free[cell] = true
 
-	# Flood fill from the door so we only use floor the player can actually reach.
+	# flood fill from the door so its reachable
 	var start := Vector2i(((spawn_pos - Vector2(lo, lo)) / CLUE_CELL).round())
 	var best := Vector2i(-1, -1)
 	for cell in free:
@@ -206,7 +198,7 @@ func _find_clue_spots(count: int, spawn_pos: Vector2, taken: Array = []) -> Arra
 		for d in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
 			queue.append(cell + d)
 
-	# Candidates: reachable, not on top of the door or an NPC. Prefer spots next to furniture.
+	# not on the door or npcs, next to furniture is better
 	var candidates := []
 	for cell in reachable:
 		var p: Vector2 = Vector2(lo, lo) + Vector2(cell) * CLUE_CELL
@@ -214,11 +206,11 @@ func _find_clue_spots(count: int, spawn_pos: Vector2, taken: Array = []) -> Arra
 			continue
 		var score := 1.0 if _blocked(p, CLEARANCE + CLUE_CELL, blockers) else 0.0
 		candidates.append([p, score])
-	# Fixed order so clues land in the same place every time you enter.
+	# fixed order so clues dont move around
 	candidates.sort_custom(func(a, b): return a[0].y < b[0].y or (a[0].y == b[0].y and a[0].x < b[0].x))
 
 	while spots.size() < count and not candidates.is_empty():
-		# Pick the spot furthest from the door and the other clues (next to furniture wins ties).
+		# furthest from the door n other clues
 		var pick := 0
 		var pick_val := -INF
 		for i in candidates.size():
@@ -233,7 +225,7 @@ func _find_clue_spots(count: int, spawn_pos: Vector2, taken: Array = []) -> Arra
 		spots.append(candidates[pick][0])
 		candidates.remove_at(pick)
 
-	while spots.size() < count:   # room is completely full: fall back to the door
+	while spots.size() < count:   # rooms full, chuck it at the door
 		push_warning("%s: no free floor for a clue - add ClueSpot markers" % building_name)
 		spots.append(spawn_pos)
 	return spots
@@ -246,7 +238,7 @@ func _near_any(p: Vector2, points: Array, dist: float) -> bool:
 	return false
 
 
-## Every solid collision shape in the room (furniture, NPCs), as polygons / circles in room space.
+# all the solid collision shapes in the room
 func _collect_blockers() -> Array:
 	var out := []
 	var stack: Array = get_children()

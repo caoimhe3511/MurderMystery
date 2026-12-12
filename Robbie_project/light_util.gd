@@ -1,11 +1,11 @@
 extends RefCounted
-## Generates the light textures in code so the project needs no image assets.
+#light textures are code so that no assets for it are needed
 
 static var _radial: Texture2D
 static var _cone: Texture2D
 
 
-## Soft round glow (lamps, fires, the light around the player).
+## radial glow
 static func radial_texture() -> Texture2D:
 	if _radial == null:
 		var g := Gradient.new()
@@ -22,7 +22,7 @@ static func radial_texture() -> Texture2D:
 	return _radial
 
 
-## Torch cone pointing right (+X) from the centre of the texture.
+#torch cone
 static func cone_texture() -> Texture2D:
 	if _cone == null:
 		var size := 256

@@ -1,12 +1,12 @@
 extends CharacterBody2D
-## Top-down detective. WASD / arrows to move, mouse to aim the torch, F to toggle it.
+#player and keybinds
 
 const LightUtil := preload("res://light_util.gd")
 
 @export var speed := 300.0
 const RADIUS := 16.0
-const WALK_SOUND := "res://audio/walk.wav"             # outside in the village
-const WALK_SOUND_INSIDE := "res://audio/wood_walk.wav"  # inside any building
+const WALK_SOUND := "res://audio/walk.wav"             
+const WALK_SOUND_INSIDE := "res://audio/wood_walk.wav"
 
 var camera: Camera2D
 var glow: PointLight2D
@@ -30,7 +30,7 @@ func _ready() -> void:
 	add_child(camera)
 	camera.make_current()
 
-	# Small glow so you can always see your feet.
+	# radial Glow
 	glow = PointLight2D.new()
 	glow.texture = LightUtil.radial_texture()
 	glow.texture_scale = 1.6
@@ -40,7 +40,7 @@ func _ready() -> void:
 	glow.range_item_cull_mask = 3
 	add_child(glow)
 
-	# Torch cone that follows the mouse and casts shadows.
+	# torch cone
 	torch = PointLight2D.new()
 	torch.texture = LightUtil.cone_texture()
 	torch.texture_scale = 5.0
@@ -102,7 +102,7 @@ func _physics_process(_delta: float) -> void:
 	velocity = dir.normalized() * speed
 	move_and_slide()
 
-	# Footsteps: replay the sound while actually moving (not when pushing into a wall).
+	#not when pushing into a wall footsteps wont play
 	var walking := get_real_velocity().length() > 10.0
 	if walking and footsteps.stream and not footsteps.playing:
 		footsteps.play()
@@ -120,11 +120,3 @@ func _physics_process(_delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F:
 		torch.enabled = not torch.enabled
-
-
-func _draw() -> void:
-	pass
-	#draw_circle(Vector2.ZERO, RADIUS, Color("3a3530"))                    # coat
-	#draw_arc(Vector2.ZERO, RADIUS, 0, TAU, 32, Color("1a1612"), 2.0)
-	#draw_circle(facing * 3.0, 10.0, Color("2a1f18"))                      # hat
-	#draw_circle(facing * (RADIUS - 2.0), 4.0, Color("d8b48a"))           # face direction

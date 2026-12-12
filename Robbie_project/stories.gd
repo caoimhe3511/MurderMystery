@@ -1,24 +1,16 @@
 extends RefCounted
-## All the murder stories from "Game Dev. Stories". One is picked at random when the game boots.
-##
-## Each story has:
-##   victim / killer       - character names (must match the NPC "character" names in the interiors)
-##   intro                 - shown as the case file when the game starts
-##   decoys                - the 2 innocent suspects' items, lying around other buildings. Found first.
-##   main                  - the witness statement: the "others" line of the villager named in "witness".
-##                           It only counts as a clue (and they only talk) after a suspect's lead sends you there.
-##   weapon                - the real murder weapon, hidden in a "spot" in "building". Appears after a lead.
-##   suspects              - the 3 suspects (killer first). greeting / op1 / op2 / op3 / farewell are their
-##                           voice lines, "ending" is what happens if you accuse them.
-##                           "lead" is said after op3; "lead_to" is the clue it unlocks ("main", "weapon",
-##                           or "" for the killer's false lead).
-## Any clue can also have "minigame": "res://path/to/scene.tscn" (default: res://minigames/<id>.tscn).
-##   others                - one line for every other villager in this story
-##
-## {victim} in any line is replaced with the victim's name.
-## Voice audio: see voices/README.md for where to put recorded lines.
-
-## The three questions you can ask a suspect (op1, op2, op3).
+# all the stories from the doc, one gets picked at random on boot
+#each story has:
+##   victim / killer
+##   intro             
+##   decoys               
+##   main                  
+##   weapon              
+##   suspects             
+# any clue can have a "minigame" path too, default is minigames/<id>.tscn
+##   others                
+# {victim} gets swapped for the victims name
+# the 3 questions u can ask
 const QUESTIONS := [
 	"What was your business with the {victim}?",
 	"Where were you last night?",
@@ -26,7 +18,7 @@ const QUESTIONS := [
 ]
 
 const STORIES := [
-	# ------------------------------------------------------------------ Story 1
+	#  Story 1
 	{
 		"id": 1,
 		"victim": "Blacksmith",
@@ -83,7 +75,7 @@ const STORIES := [
 			"Innkeeper": "He does not come here often, I did not see him. Yesterday I was cleaning rooms for the guests. I was too tired after going to the bar. Also I suspected that the landlord would be there, I don't like his company.",
 		},
 	},
-	# ------------------------------------------------------------------ Story 2
+	#  Story 2
 	{
 		"id": 2,
 		"victim": "Blacksmith",
@@ -140,7 +132,7 @@ const STORIES := [
 			"Innkeeper": "He does not come here often, I did not see him. Yesterday I was cleaning rooms for the guests. I was too tired after going to the bar. Also I suspected that the landlord would be there, I don't like his company.",
 		},
 	},
-	# ------------------------------------------------------------------ Story 3
+	#  Story 3
 	{
 		"id": 3,
 		"victim": "Blacksmith",
@@ -197,7 +189,7 @@ const STORIES := [
 			"Innkeeper": "He does not come here often, I did not see him. Yesterday I was cleaning rooms for the guests. I was too tired after going to the bar. Also I suspected that the landlord would be there, I don't like his company.",
 		},
 	},
-	# ------------------------------------------------------------------ Story 4
+	#  Story 4
 	{
 		"id": 4,
 		"victim": "Barman",
@@ -254,7 +246,7 @@ const STORIES := [
 			"Leatherworker": "No time detective, working on a very important piece for an important client, I haven't left my shop for the past 2 days. Money for the landlord won't make itself.",
 		},
 	},
-	# ------------------------------------------------------------------ Story 5
+	#  Story 5
 	{
 		"id": 5,
 		"victim": "Barman",
@@ -311,7 +303,7 @@ const STORIES := [
 			"Leatherworker": "No time detective, working on a very important piece for an important client, I haven't left my shop for the past 2 days. Money for the landlord won't make itself.",
 		},
 	},
-	# ------------------------------------------------------------------ Story 6
+	#  Story 6
 	{
 		"id": 6,
 		"victim": "Barman",
@@ -368,7 +360,7 @@ const STORIES := [
 			"Leatherworker": "No time detective, working on a very important piece for an important client, I haven't left my shop for the past 2 days. Money for the landlord won't make itself.",
 		},
 	},
-	# ------------------------------------------------------------------ Story 7
+	#  Story 7
 	{
 		"id": 7,
 		"victim": "Doctor",
@@ -425,7 +417,7 @@ const STORIES := [
 			"Leatherworker": "No time detective, working on a very important piece for an important client, I haven't left my shop for the past 2 days. Money for the landlord won't make itself.",
 		},
 	},
-	# ------------------------------------------------------------------ Story 8
+	#  Story 8
 	{
 		"id": 8,
 		"victim": "Doctor",
@@ -482,7 +474,7 @@ const STORIES := [
 			"School Master": "No time detective, I didn't see him yesterday or the day before. It's final exams at my school so I need to prepare.",
 		},
 	},
-	# ------------------------------------------------------------------ Story 9
+	#  Story 9
 	{
 		"id": 9,
 		"victim": "Doctor",
