@@ -21,6 +21,8 @@ func save_game() -> void:
 		"door": Game.door_index,
 		"unlocked": Game.unlocked.keys(),
 		"leads": Game.leads,
+		"stats": {"time": Game.case_time, "played": Game.minigames_played,
+			"won": Game.minigames_won, "questions": Game.questions_asked},
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	f.store_string(JSON.stringify(data))
@@ -53,6 +55,12 @@ func load_game() -> bool:
 	Game.leads.clear()
 	for l in data.get("leads", []):
 		Game.leads.append(l)
+
+	var stats: Dictionary = data.get("stats", {})
+	Game.case_time = float(stats.get("time", 0.0))
+	Game.minigames_played = int(stats.get("played", 0))
+	Game.minigames_won = int(stats.get("won", 0))
+	Game.questions_asked = int(stats.get("questions", 0))
 
 	Game.game_over = false
 	Game.inventory_open = false

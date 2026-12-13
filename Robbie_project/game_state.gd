@@ -13,7 +13,11 @@ const VOICE_DIR := "res://voices"
 const VOICE_EXTS := ["ogg", "wav", "mp3"]
 const MINIGAME_DIR := "res://minigames"
 ## Used when a clue has no minigame of its own: one of these is picked at random each time.
-const DEFAULT_MINIGAMES := ["res://minigames/match3.tscn", "res://minigames/memory.tscn"]
+## Sound effects (missing files are just skipped).
+const SFX_PICKUP := "res://audio/invalid-rattle.wav"      # pressing E on a clue
+const SFX_WRONG := "res://audio/wrong-answer-bright.wav"  # losing a minigame, wrong accusation
+const SFX_WIN := "res://audio/perfect-warm.wav"           # winning a minigame, solving the case
+const DEFAULT_MINIGAMES := ["res://minigames/match3.tscn", "res://minigames/memory.tscn", "res://minigames/catch.tscn"]
 ## Talking sounds: a short blip while a character's text types out, at a different pitch per character.
 ## Sounds come from res://audio/talk/tick_01, tick_02 ... (.wav/.ogg/.mp3), played in a random order.
 ## If that folder is empty, a built-in blip is used instead.
@@ -56,6 +60,19 @@ var tab_buttons: Array[Button] = []
 const TABS := ["Clues", "Weapons", "Motives", "Leads"]
 const TAB_TYPES := ["clue", "weapon", "motive", "lead"]
 var end_panel: PanelContainer
+var end_stats: Label
+# Case stats, shown on the end screen. Best times are kept in user://stats.cfg (one per story).
+const STATS_PATH := "user://stats.cfg"
+var case_time := 0.0          # seconds of actual play (not counting the pause menu or the case file)
+var minigames_played := 0
+var minigames_won := 0
+var questions_asked := 0
+# Intro screen (case file shown at the start of every case)
+var intro_open := false
+var intro_screen: Control
+var intro_title: Label
+var intro_text: Label
+var intro_suspects: Label
 # Accusation screen
 var accusing := false
 var accuse_panel: PanelContainer
@@ -68,6 +85,7 @@ var end_text: Label
 var voice: AudioStreamPlayer
 var music: AudioStreamPlayer
 var talk: AudioStreamPlayer
+var sfx: AudioStreamPlayer
 var _talk_chars := 0           # letters shown when the last blip played
 var _music_scene: Node = null   # scene the music was last chosen for
 
@@ -109,10 +127,23 @@ func _ready() -> void:
 	voice.bus = "Voice"
 	music.bus = "Music"
 	talk.bus = "Voice"   # the Voices setting controls talking sounds too
+	sfx = AudioStreamPlayer.new()
+	sfx.bus = "SFX"      # the Sound effects setting controls these
+	add_child(sfx)
 	# Pause menu lives here so Esc works in every scene (village and all interiors).
 	var pause_menu := preload("res://menu/scenes/pause_menu.tscn").instantiate()
 	pause_menu.name = "PauseMenu"
 	add_child(pause_menu)
+
+
+# ---------- sound effects ----------
+
+## Plays a one-off sound effect, e.g. Game.play_sfx(Game.SFX_WIN). Minigames call this too.
+func play_sfx(path: String) -> void:
+	if not ResourceLoader.exists(path):
+		return
+	sfx.stream = load(path)
+	sfx.play()
 
 
 # ---------- talking sounds ----------
@@ -173,8 +204,10 @@ func _make_blip() -> AudioStreamWAV:
 
 ## Picks the music whenever the scene changes: village track outside, waltz inside a building,
 ## nothing on the menus (the main menu plays its own).
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	_update_talk_sound()
+	if not story.is_empty() and not game_over and not intro_open and not get_tree().paused:
+		case_time += delta
 	var scene := get_tree().current_scene
 	if scene == _music_scene:
 		return
@@ -226,6 +259,12 @@ func new_game() -> void:
 	inventory_panel.visible = false
 	accusing = false
 	accuse_panel.visible = false
+	intro_screen.visible = false
+	intro_open = false
+	case_time = 0.0
+	minigames_played = 0
+	minigames_won = 0
+	questions_asked = 0
 	_intro_pending = true
 	print("Story %d: %s killed the %s" % [story.id, story.killer, victim])   # testing
 	enter_building(VICTIMS[victim], 0)
@@ -304,6 +343,7 @@ func add_clue(item: Dictionary) -> void:
 
 # plays the clue minigame (minigames/<clue id>.tscn), otherwise a random default one, otherwise a free clue
 func play_minigame(item: Dictionary, on_success: Callable) -> void:
+	play_sfx(SFX_PICKUP)
 	var path: String = item.get("minigame", "%s/%s.tscn" % [MINIGAME_DIR, item.id])
 	if not ResourceLoader.exists(path):
 		var options := DEFAULT_MINIGAMES.filter(func(p): return ResourceLoader.exists(p))
@@ -319,6 +359,9 @@ func play_minigame(item: Dictionary, on_success: Callable) -> void:
 	_update_prompt()
 	minigame_layer.add_child(game)
 	var won: bool = await game.finished
+	minigames_played += 1
+	if won:
+		minigames_won += 1
 	game.queue_free()
 	in_minigame = false
 	_update_prompt()
@@ -363,19 +406,45 @@ func _change_scene(path: String, title: String) -> void:
 	update_hud()
 	get_tree().paused = false
 
+	# A new case: put the case file up while the screen is still black, so the room never shows first.
+	var intro := _intro_pending
+	if intro:
+		_intro_pending = false
+		show_intro()
+
 	var tw2 := create_tween()
 	tw2.tween_property(fade, "modulate:a", 0.0, 0.3)
 	await tw2.finished
 	busy = false
-	show_banner(title)
+	if not intro:
+		show_banner(title)   # with the case file up, the banner shows when it closes instead
 
-	if _intro_pending:
-		_intro_pending = false
-		say("Case File", [
-			{"text": story.intro},
-			{"text": "Suspects: %s." % ", ".join(suspect_names())},
-			{"text": "Search the village for clues first. Then question the suspects and follow their leads. Press I to see your clues and leads."},
-		])
+
+# ---------- intro screen ----------
+
+## Full-screen case file at the start of a case: the victim, what happened, the suspects and how to solve it.
+func show_intro() -> void:
+	intro_title.text = "The Murder of the %s" % victim
+	intro_text.text = story.intro
+	intro_suspects.text = "   ·   ".join(suspect_names())
+	intro_open = true
+	in_dialogue = true   # freezes the detective and blocks the pause menu, like dialogue does
+	_update_prompt()
+	intro_screen.modulate.a = 1.0
+	intro_screen.visible = true
+
+
+func close_intro() -> void:
+	if not intro_open:
+		return
+	intro_open = false
+	var t := create_tween()
+	t.tween_property(intro_screen, "modulate:a", 0.0, 0.3)
+	t.tween_callback(func():
+		intro_screen.visible = false
+		in_dialogue = false
+		_update_prompt()
+		show_banner(location))
 
 
 func update_hud() -> void:
@@ -518,6 +587,8 @@ func _suspect_menu(character: String) -> void:
 
 func _on_suspect_choice(i: int, character: String, accuse_shown: bool) -> void:
 	var s: Dictionary = story.suspects[character]
+	if i < 3:
+		questions_asked += 1
 	if i == 2:
 		# who did it -> their opinion then the lead
 		say(character, [_line(character, "op3", s.op3), _line(character, "lead", s.lead)],
@@ -659,6 +730,7 @@ func resolve_accusation(suspect: String, weapon: Dictionary, motive: Dictionary)
 	var right_weapon: bool = weapon.id == story.weapon.id
 	var right_motive: bool = motive.id == motive_for(story.killer).id
 	var solved: bool = right_suspect and right_weapon and right_motive
+	play_sfx(SFX_WIN if solved else SFX_WRONG)
 	var line: Dictionary
 	if solved or not right_suspect:
 		line = _line(suspect, "ending", story.suspects[suspect].ending)
@@ -671,13 +743,51 @@ func resolve_accusation(suspect: String, weapon: Dictionary, motive: Dictionary)
 	say("Case closed" if solved else "Wrong accusation", [line], _show_end.bind(solved))
 
 
+## From the end-of-case screen back to the title screen.
+func go_to_main_menu() -> void:
+	end_panel.visible = false
+	game_over = false
+	get_tree().change_scene_to_file("res://menu/scenes/main_menu.tscn")
+
+
+## "12:05" style time.
+func format_time(seconds: float) -> String:
+	var s := int(seconds)
+	return "%d:%02d" % [s / 60, s % 60]
+
+
+## Stats block for the end screen. A solved case also checks and saves the best time for this story.
+func _stats_text(solved: bool) -> String:
+	var lines := [
+		"Time taken:  %s" % format_time(case_time),
+		"Clues found:  %d / %d" % [clues_found(), story_clues().size()],
+		"Minigames won:  %d / %d" % [minigames_won, minigames_played],
+		"Questions asked:  %d" % questions_asked,
+	]
+	var cfg := ConfigFile.new()
+	cfg.load(STATS_PATH)
+	var key := "story_%d" % story.id
+	var best: float = cfg.get_value("best_times", key, -1.0)
+	if solved:
+		if best < 0.0 or case_time < best:
+			cfg.set_value("best_times", key, case_time)
+			cfg.save(STATS_PATH)
+			lines.append("New best time for this case!" if best >= 0.0 else "First time solving this case!")
+		else:
+			lines.append("Best time for this case:  %s" % format_time(best))
+	elif best >= 0.0:
+		lines.append("Best time for this case:  %s" % format_time(best))
+	return "\n".join(lines)
+
+
 func _show_end(solved: bool) -> void:
 	end_dialogue()
 	game_over = true
 	end_title.text = "CASE SOLVED" if solved else "CASE FAILED"
 	end_title.add_theme_color_override("font_color", GOLD if solved else Color("c05040"))
 	var weapon_name: String = story.weapon.name
-	end_text.text = "The %s killed the %s with the %s.\n\nPress R to start a new case." % [
+	end_stats.text = _stats_text(solved)
+	end_text.text = "The %s killed the %s with the %s." % [
 		story.killer, victim.to_lower(), weapon_name.to_lower()]
 	end_panel.visible = true
 
@@ -710,9 +820,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		return   # minigame does its own input
 	var key: Key = event.physical_keycode
 	var handled := true
-	if game_over and not in_dialogue:
+	if intro_open:
+		if key in [KEY_E, KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]:
+			close_intro()
+	elif game_over and not in_dialogue:
 		if key == KEY_R:
 			new_game()
+		elif key == KEY_M:
+			go_to_main_menu()
 		else:
 			handled = false
 	elif accusing:
@@ -1014,6 +1129,7 @@ func _build_ui() -> void:
 	_build_inventory_ui(layer)
 	_build_dialogue_ui(layer)
 	_build_accusation_ui(layer)
+	_build_intro_ui(layer)
 	_build_end_ui(layer)
 
 	# minigames go on top of the ui
@@ -1132,6 +1248,98 @@ func _build_accusation_ui(layer: CanvasLayer) -> void:
 	buttons.add_child(accuse_button)
 
 
+func _build_intro_ui(layer: CanvasLayer) -> void:
+	const WINE := Color(0.259, 0.016, 0.137)
+	const MENU_GOLD := Color(0.788, 0.635, 0.153)
+	const PARCHMENT := Color(0.91, 0.863, 0.753)
+	var title_font := preload("res://menu/fonts/ManufacturingConsent-Regular.ttf")
+	var text_font := preload("res://menu/fonts/IMFellEnglish-Regular.ttf")
+	var italic_font := preload("res://menu/fonts/IMFellEnglish-Italic.ttf")
+
+	intro_screen = Control.new()
+	intro_screen.set_anchors_preset(Control.PRESET_FULL_RECT)
+	intro_screen.mouse_filter = Control.MOUSE_FILTER_STOP
+	intro_screen.visible = false
+	layer.add_child(intro_screen)
+
+	# same wine-to-black background as the main menu
+	var grad := Gradient.new()
+	grad.colors = PackedColorArray([WINE, Color.BLACK])
+	var tex := GradientTexture2D.new()
+	tex.gradient = grad
+	tex.fill_from = Vector2(0.5, 0.0)
+	tex.fill_to = Vector2(0.5, 1.0)
+	var bg := TextureRect.new()
+	bg.texture = tex
+	bg.stretch_mode = TextureRect.STRETCH_SCALE
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	intro_screen.add_child(bg)
+
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	intro_screen.add_child(center)
+	var box := VBoxContainer.new()
+	box.custom_minimum_size = Vector2(820, 0)
+	box.add_theme_constant_override("separation", 10)
+	center.add_child(box)
+
+	var make := func(text: String, font: Font, size: int, color: Color) -> Label:
+		var l := Label.new()
+		l.text = text
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.add_theme_font_override("font", font)
+		l.add_theme_font_size_override("font_size", size)
+		l.add_theme_color_override("font_color", color)
+		return l
+
+	var heading: Label = make.call("Case File", title_font, 84, MENU_GOLD)
+	heading.add_theme_color_override("font_shadow_color", Color.BLACK)
+	heading.add_theme_color_override("font_outline_color", Color(0.227, 0.051, 0.063))
+	heading.add_theme_constant_override("outline_size", 6)
+	box.add_child(heading)
+	intro_title = make.call("", italic_font, 30, PARCHMENT)
+	box.add_child(intro_title)
+
+	var divider := ColorRect.new()
+	divider.color = MENU_GOLD
+	divider.custom_minimum_size = Vector2(420, 2)
+	divider.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	box.add_child(divider)
+
+	intro_text = make.call("", text_font, 23, PARCHMENT)
+	box.add_child(intro_text)
+
+	box.add_child(make.call("Suspects", title_font, 36, MENU_GOLD))
+	intro_suspects = make.call("", italic_font, 26, PARCHMENT)
+	box.add_child(intro_suspects)
+
+	box.add_child(make.call("How to solve it", title_font, 36, MENU_GOLD))
+	var steps: Label = make.call(
+		"1.  Search the village for clues.\n" +
+		"2.  Question the suspects. Ask who they think did it to get a lead.\n" +
+		"3.  Follow your leads: find the witness and the murder weapon.\n" +
+		"4.  Accuse the killer: choose the suspect, the weapon and the motive.",
+		text_font, 21, PARCHMENT)
+	steps.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	steps.custom_minimum_size = Vector2(640, 0)
+	steps.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	box.add_child(steps)
+	box.add_child(make.call("WASD move  ·  E talk / search  ·  I journal  ·  F torch  ·  Esc pause",
+		italic_font, 18, Color(PARCHMENT, 0.7)))
+
+	var spacer := Control.new()
+	spacer.custom_minimum_size = Vector2(0, 6)
+	box.add_child(spacer)
+	var begin := Button.new()
+	begin.text = "Begin Investigation  [E]"
+	UIStyle.style_button(begin)
+	begin.focus_mode = Control.FOCUS_NONE
+	begin.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	begin.pressed.connect(close_intro)
+	box.add_child(begin)
+
+
 func _build_end_ui(layer: CanvasLayer) -> void:
 	end_panel = PanelContainer.new()
 	end_panel.anchor_left = 0.5
@@ -1140,8 +1348,8 @@ func _build_end_ui(layer: CanvasLayer) -> void:
 	end_panel.anchor_bottom = 0.5
 	end_panel.offset_left = -300
 	end_panel.offset_right = 300
-	end_panel.offset_top = -110
-	end_panel.offset_bottom = 110
+	end_panel.offset_top = -150
+	end_panel.offset_bottom = 150
 	end_panel.add_theme_stylebox_override("panel", _panel_style())
 	end_panel.visible = false
 	layer.add_child(end_panel)
@@ -1156,6 +1364,26 @@ func _build_end_ui(layer: CanvasLayer) -> void:
 	end_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	end_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(end_text)
+	end_stats = _label("", 18, Color(TEXT_COL, 0.85))
+	end_stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(end_stats)
+
+	var buttons := HBoxContainer.new()
+	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	buttons.add_theme_constant_override("separation", 30)
+	box.add_child(buttons)
+	var again := Button.new()
+	again.text = "New Case (R)"
+	UIStyle.style_button(again)
+	again.focus_mode = Control.FOCUS_NONE
+	again.pressed.connect(new_game)
+	buttons.add_child(again)
+	var menu := Button.new()
+	menu.text = "Main Menu (M)"
+	UIStyle.style_button(menu)
+	menu.focus_mode = Control.FOCUS_NONE
+	menu.pressed.connect(go_to_main_menu)
+	buttons.add_child(menu)
 
 
 func _build_dialogue_ui(layer: CanvasLayer) -> void:

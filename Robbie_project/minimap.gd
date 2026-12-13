@@ -30,6 +30,8 @@ func _map_size() -> Vector2:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if Game.game_over:
+		return   # M on the end screen means Main Menu, not "hide the map"
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_M:
 		shown = not shown
 
